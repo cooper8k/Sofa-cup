@@ -205,6 +205,7 @@ Sofa-cup/
 │   │   ├── limpiar.ts               valida datos guardados e importados
 │   │   ├── almacenamiento.ts        guardar y cargar la biblioteca de torneos
 │   │   ├── activar-almacenamiento*.ts  localStorage nativo (expo-sqlite) / web
+│   │   ├── respaldo-archivo*.ts     exportar/importar respaldos como archivo (nativo / web)
 │   │   ├── utilidades.ts            ids, números, formatos
 │   │   └── TorneoContext.tsx        estado global + acciones (hook useTorneo)
 │   │
@@ -252,7 +253,7 @@ Sofa-cup/
   (`activar-almacenamiento.ts` o `.web.ts`).
 
 **Tecnologías:** Expo SDK 58 · React Native 0.88 · React 19 · Expo Router (pestañas + modal) ·
-TypeScript estricto · React Compiler · expo-sqlite · Google Fonts Saira.
+TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo-sharing · expo-document-picker · Google Fonts Saira.
 
 ## Personalización
 
@@ -270,11 +271,15 @@ TypeScript estricto · React Compiler · expo-sqlite · Google Fonts Saira.
 
 - Los datos se guardan **solo en el dispositivo**. Si desinstalas la app (o borras los datos del
   navegador) se pierden, así que exporta un respaldo de vez en cuando.
-- **Exportar respaldo**: en web descarga un archivo `.json`; en el celular abre el menú
-  *Compartir* con el respaldo como texto (guárdalo en Notas, WhatsApp, correo, etc.).
-- El respaldo exporta **el torneo abierto**.
-- **Importar respaldo**: pega ese texto en el cuadro de importación. Se agrega como un **torneo nuevo**
-  (no borra el que tienes abierto).
+- **Exportar respaldo**: crea un **archivo `.json`** con el torneo abierto
+  (ej. `sofa-cup-Champions-Viernes-2026-12-08.json`).
+  - En el celular se abre el menú *Compartir*: guárdalo en Google Drive, Archivos/Descargas,
+    o mándalo por WhatsApp o correo.
+  - En web se descarga directo.
+- **Importar respaldo**: abre el selector de archivos; elige el `.json` y se agrega como un
+  **torneo nuevo** (no borra el que tienes abierto). Así puedes pasar un torneo de un
+  teléfono a otro.
+- Si el respaldo te llegó como texto, usa el enlace *"¿Tienes el respaldo como texto? Pégalo aquí"*.
 - **Vaciar torneo** borra los jugadores y partidos solo del torneo abierto; los demás no se tocan.
 - Los respaldos son compatibles con la versión HTML original de la tabla. Si la app encuentra
   datos de la versión anterior (de un solo torneo), los pasa solos a la nueva biblioteca
@@ -295,7 +300,6 @@ TypeScript estricto · React Compiler · expo-sqlite · Google Fonts Saira.
 
 - **En Expo Go se ve el ícono y el splash de Expo**, no los de S-CUP. Para verlos hay que
   generar un build propio (ver [Generar la app](#generar-la-app-apk)).
-- **Exportar e importar** en el celular funciona con texto copiado y pegado, no con archivos.
 - En web la app funciona como página única (`"output": "single"` en `app.json`), sin
   renderizado en el servidor.
 

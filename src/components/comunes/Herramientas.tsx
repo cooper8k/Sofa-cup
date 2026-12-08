@@ -2,65 +2,86 @@
  * Herramientas al pie de cada pestaña: exportar e importar un respaldo y
  * vaciar el torneo abierto.
  *
- * - Exportar: en web descarga un .json; en el teléfono abre el menú
- *   "Compartir" con el JSON como texto (guárdalo en Notas, WhatsApp, etc.).
- * - Importar: abre un cuadro donde pegas ese texto; se agrega como un
- *   torneo NUEVO (no pisa el que está abierto).
+ * - Exportar: crea un archivo `.json` con el torneo abierto. En el teléfono
+ *   abre "Compartir" (guárdalo en Drive, Descargas, WhatsApp...); en web se
+ *   descarga.
+ * - Importar: eliges ese archivo y se agrega como un torneo NUEVO (no pisa
+ *   el que está abierto). También se puede pegar el texto del respaldo.
  * - Vaciar torneo: borra jugadores y partidos SOLO del torneo abierto.
+ *
+ * El manejo de archivos por plataforma está en `@/torneo/respaldo-archivo`.
  */
 import { useState } from 'react';
-import { Modal, Platform, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Boton } from '@/components/ui/Boton';
 import { Confirmacion } from '@/components/ui/Confirmacion';
+import { elegirArchivo, exportarArchivo } from '@/torneo/respaldo-archivo';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { colores, fuentes } from '@/theme/tema';
+
+/** "Champions Viernes" → "sofa-cup-Champions-Viernes-2026-12-08.json" */
+function nombreDeArchivo(titulo: string): string {
+  const limpio = (titulo || 'torneo').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-');
+  const fecha = new Date().toISOString().slice(0, 10);
+  return `sofa-cup-${limpio}-${fecha}.json`;
+}
 
 export function Herramientas() {
   const { torneo, exportarJSON, importarJSON, borrarTodo, avisar } = useTorneo();
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
-  const [importando, setImportando] = useState(false);
+  const [pegando, setPegando] = useState(false); // cuadro "pegar texto" abierto
+  const [ocupado, setOcupado] = useState(false); // evita tocar dos veces
   const [texto, setTexto] = useState('');
 
   const exportar = async () => {
-    const json = exportarJSON();
-    const nombre =
-      (torneo.titulo || 'tabla').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-') +
-      '.json';
-
-    if (Platform.OS === 'web') {
-      // Navegador: descarga directa del archivo
-      const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = nombre;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      return;
-    }
+    setOcupado(true);
     try {
-      await Share.share({ title: nombre, message: json });
+      await exportarArchivo(exportarJSON(), nombreDeArchivo(torneo.titulo));
+      if (Platform.OS === 'web') avisar('Respaldo descargado ✓');
     } catch {
-      avisar('No se pudo compartir el respaldo.');
+      avisar('No se pudo crear el archivo de respaldo.');
+    } finally {
+      setOcupado(false);
     }
   };
 
-  const importar = () => {
+  const importarDesdeArchivo = async () => {
+    setOcupado(true);
+    try {
+      const contenido = await elegirArchivo();
+      if (contenido !== null) importarJSON(contenido); // avisa si no es válido
+    } catch {
+      avisar('No se pudo leer ese archivo.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const importarTexto = () => {
     if (importarJSON(texto)) {
       setTexto('');
-      setImportando(false);
+      setPegando(false);
     }
   };
 
   return (
     <View style={estilos.contenedor}>
       <View style={estilos.fila}>
-        <Boton titulo="Exportar respaldo" variante="fantasma" onPress={exportar} />
-        <Boton titulo="Importar respaldo" variante="fantasma" onPress={() => setImportando(true)} />
+        <Boton titulo="Exportar respaldo" variante="fantasma" onPress={exportar} deshabilitado={ocupado} />
+        <Boton
+          titulo="Importar respaldo"
+          variante="fantasma"
+          onPress={importarDesdeArchivo}
+          deshabilitado={ocupado}
+        />
         <Boton titulo="Vaciar torneo" variante="peligro" onPress={() => setConfirmarBorrado(true)} />
       </View>
+
+      {/* Alternativa: pegar el texto de un respaldo (p. ej. si llegó como mensaje) */}
+      <Pressable onPress={() => setPegando(true)} accessibilityRole="button" style={estilos.enlace}>
+        <Text style={estilos.enlaceTexto}>¿Tienes el respaldo como texto? Pégalo aquí</Text>
+      </Pressable>
 
       <Confirmacion
         visible={confirmarBorrado}
@@ -73,19 +94,22 @@ export function Herramientas() {
         alCancelar={() => setConfirmarBorrado(false)}
       />
 
-      <Text style={estilos.nota}>Todo se guarda solo en este dispositivo. El respaldo exporta el torneo abierto.</Text>
+      <Text style={estilos.nota}>
+        Todo se guarda solo en este dispositivo. El respaldo crea un archivo .json con el torneo
+        abierto; al importarlo se agrega como un torneo nuevo.
+      </Text>
 
-      {/* Cuadro para pegar un respaldo */}
+      {/* Cuadro para pegar un respaldo en texto */}
       <Modal
-        visible={importando}
+        visible={pegando}
         transparent
         animationType="fade"
-        onRequestClose={() => setImportando(false)}>
+        onRequestClose={() => setPegando(false)}>
         <View style={estilos.fondo}>
           <View style={estilos.hoja}>
-            <Text style={estilos.titulo}>Importar respaldo</Text>
+            <Text style={estilos.titulo}>Pegar respaldo</Text>
             <Text style={estilos.nota}>
-              Pega aquí el texto del respaldo exportado. Se agregará como un torneo nuevo.
+              Pega aquí el contenido del respaldo. Se agregará como un torneo nuevo.
             </Text>
             <TextInput
               value={texto}
@@ -99,8 +123,8 @@ export function Herramientas() {
               style={estilos.area}
             />
             <View style={estilos.fila}>
-              <Boton titulo="Importar" onPress={importar} deshabilitado={!texto.trim()} />
-              <Boton titulo="Cancelar" variante="fantasma" onPress={() => setImportando(false)} />
+              <Boton titulo="Importar" onPress={importarTexto} deshabilitado={!texto.trim()} />
+              <Boton titulo="Cancelar" variante="fantasma" onPress={() => setPegando(false)} />
             </View>
           </View>
         </View>
@@ -113,6 +137,13 @@ const estilos = StyleSheet.create({
   contenedor: { marginTop: 26 },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   nota: { color: colores.apagado, fontFamily: fuentes.texto, fontSize: 14, marginTop: 10 },
+  enlace: { alignSelf: 'flex-start', paddingVertical: 8, marginTop: 4 },
+  enlaceTexto: {
+    color: colores.cian,
+    fontFamily: fuentes.texto,
+    fontSize: 14,
+    textDecorationLine: 'underline',
+  },
   fondo: { flex: 1, backgroundColor: '#050811f2', justifyContent: 'center', padding: 20 },
   hoja: {
     backgroundColor: colores.panel2,

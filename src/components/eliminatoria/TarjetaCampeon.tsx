@@ -2,6 +2,7 @@
  * Tarjeta dorada con el trofeo y el nombre del campeón
  * (o "Por definir" mientras no se juegue la final).
  */
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { colores, fuentes } from '@/theme/tema';
@@ -9,10 +10,16 @@ import { colores, fuentes } from '@/theme/tema';
 export function TarjetaCampeon({ nombre }: { nombre: string }) {
   return (
     <View style={estilos.tarjeta}>
-      {/* Emoji en vez del SVG del HTML: evita sumar react-native-svg solo por esto */}
-      <Text style={estilos.trofeo} accessibilityElementsHidden importantForAccessibility="no">
-        🏆
-      </Text>
+      {/* Trofeo vectorial dorado (más brillante cuando ya hay campeón) */}
+      <View style={[estilos.halo, !!nombre && estilos.haloActivo]}>
+        <Ionicons
+          name="trophy"
+          size={64}
+          color={nombre ? colores.oro : '#ffc83d66'}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
+      </View>
       {nombre ? (
         <>
           <Text style={estilos.nombre}>{nombre}</Text>
@@ -37,11 +44,16 @@ const estilos = StyleSheet.create({
     borderTopLeftRadius: 14,
     borderBottomRightRadius: 14,
   },
-  trofeo: {
-    fontSize: 64,
-    textShadowColor: '#ffc83d88',
-    textShadowRadius: 16,
+  // Círculo suave detrás del trofeo (imita el resplandor del diseño)
+  halo: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffc83d10',
   },
+  haloActivo: { backgroundColor: '#ffc83d26' },
   nombre: {
     fontFamily: fuentes.condensadaNegra,
     fontStyle: 'italic',
@@ -50,6 +62,7 @@ const estilos = StyleSheet.create({
     color: colores.oro,
     textTransform: 'uppercase',
     textAlign: 'center',
+    paddingHorizontal: 6, // espacio para la cursiva simulada
   },
   etiqueta: {
     fontFamily: fuentes.condensada,

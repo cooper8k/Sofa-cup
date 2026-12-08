@@ -1,33 +1,44 @@
 /**
- * Estado global del torneo + todas las acciones que lo modifican.
+ * Estado global de la app + todas las acciones que lo modifican.
  *
- * Cualquier pantalla o componente usa `useTorneo()` para leer el estado
- * (`torneo`) y llamar acciones (`agregarEquipo`, `generarFixture`, ...).
+ * La app guarda una BIBLIOTECA con varios torneos; uno de ellos está
+ * "activo" (abierto). Casi todas las acciones trabajan sobre el activo.
+ *
+ * Cualquier pantalla o componente usa `useTorneo()` para leer el torneo
+ * activo (`torneo`), la lista de torneos (`torneos`) y llamar acciones
+ * (`agregarEquipo`, `generarFixture`, `crearTorneo`, ...).
  *
  * Cómo funciona:
- *  - `mutar(fn)` copia el estado, deja que `fn` modifique la copia,
- *    la publica a React y la guarda en el dispositivo.
+ *  - `mutar(fn)` copia el torneo activo, deja que `fn` modifique la copia,
+ *    la mete en la biblioteca, la publica a React y guarda todo.
  *  - Las acciones validan, avisan al usuario con `avisar()` y devuelven
  *    `true` si hicieron el cambio (útil para limpiar formularios).
  */
 import { createContext, use, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 
-import { cargarTorneo, guardarTorneo } from './almacenamiento';
+import { cargarBiblioteca, guardarBiblioteca } from './almacenamiento';
 import { crearLlave, propagar } from './eliminatoria';
 import { roundRobin } from './fixture';
 import { esRespaldo, limpiarTorneo, torneoVacio } from './limpiar';
 import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
-import type { Campo, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
+import type { Biblioteca, Campo, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
 import { gol, MAX_CLUB, MAX_NOMBRE, MAX_TITULO, mezclar, nuevoId } from './utilidades';
 
 /** Copia profunda: el estado es JSON puro, así que esto alcanza. */
-const copiar = (t: Torneo): Torneo => JSON.parse(JSON.stringify(t));
+const copiar = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+/** El torneo abierto dentro de la biblioteca. */
+const torneoActivo = (b: Biblioteca): Torneo =>
+  (b.torneos.find((g) => g.id === b.activo) ?? b.torneos[0]).torneo;
 
 function useAcciones() {
   // Estado inicial: lo guardado en el dispositivo (se lee una sola vez)
-  const [inicial] = useState(cargarTorneo);
-  const [torneo, setTorneo] = useState<Torneo>(inicial.torneo);
-  // Copia siempre actualizada para validar sin esperar un render
+  const [inicial] = useState(cargarBiblioteca);
+  const [biblioteca, setBiblioteca] = useState<Biblioteca>(inicial.biblioteca);
+  const torneo = torneoActivo(biblioteca);
+
+  // Copias siempre actualizadas para validar sin esperar un render
+  const biblio = useRef(biblioteca);
   const actual = useRef(torneo);
 
   // ---------- Mensajes cortos ("toast") ----------
@@ -39,23 +50,78 @@ function useAcciones() {
     tAviso.current = setTimeout(() => setAviso(''), 2500);
   }, []);
 
-  // ---------- Núcleo: modificar + guardar ----------
-  const mutar = useCallback(
-    (fn: (t: Torneo) => void) => {
-      const copia = copiar(actual.current);
-      fn(copia);
-      actual.current = copia;
-      setTorneo(copia);
-      if (!guardarTorneo(copia)) {
+  // Partido del fixture elegido a mano para jugarlo antes de tiempo.
+  // No se guarda: al reabrir la app (o cambiar de torneo) vuelve el orden normal.
+  const [elegido, setElegido] = useState<string | null>(null);
+
+  // ---------- Núcleo: publicar + guardar ----------
+  /** Reemplaza la biblioteca completa (estado de React + dispositivo). */
+  const publicar = useCallback(
+    (b: Biblioteca) => {
+      biblio.current = b;
+      actual.current = torneoActivo(b);
+      setBiblioteca(b);
+      if (!guardarBiblioteca(b)) {
         avisar('No se pudo guardar (almacenamiento lleno o bloqueado). Exporta un respaldo.');
       }
     },
     [avisar],
   );
 
-  // Partido del fixture elegido a mano para jugarlo antes de tiempo.
-  // No se guarda: al reabrir la app vuelve el orden normal.
-  const [elegido, setElegido] = useState<string | null>(null);
+  /** Modifica el torneo activo. */
+  const mutar = useCallback(
+    (fn: (t: Torneo) => void) => {
+      const copia = copiar(actual.current);
+      fn(copia);
+      const b = biblio.current;
+      publicar({
+        ...b,
+        torneos: b.torneos.map((g) =>
+          g.id === b.activo ? { ...g, torneo: copia, actualizado: Date.now() } : g,
+        ),
+      });
+    },
+    [publicar],
+  );
+
+  // ---------- Biblioteca: varios torneos ----------
+  /** Crea un torneo vacío y lo abre. */
+  const crearTorneo = (nombre: string) => {
+    const titulo = nombre.trim().slice(0, MAX_TITULO) || 'Nuevo torneo';
+    const id = nuevoId();
+    const b = biblio.current;
+    publicar({
+      activo: id,
+      torneos: [...b.torneos, { id, torneo: torneoVacio(titulo), actualizado: Date.now() }],
+    });
+    setElegido(null);
+    avisar(`Torneo "${titulo}" creado ✓`);
+  };
+
+  /** Abre otro torneo guardado. */
+  const abrirTorneo = (id: string) => {
+    const b = biblio.current;
+    if (b.activo === id || !b.torneos.some((g) => g.id === id)) return;
+    publicar({ ...b, activo: id });
+    setElegido(null);
+  };
+
+  /** Borra un torneo. Si era el último, queda uno vacío en su lugar. */
+  const eliminarTorneo = (id: string) => {
+    const b = biblio.current;
+    const quedan = b.torneos.filter((g) => g.id !== id);
+    if (!quedan.length) {
+      const nuevo = nuevoId();
+      publicar({ activo: nuevo, torneos: [{ id: nuevo, torneo: torneoVacio(), actualizado: Date.now() }] });
+    } else {
+      // Si se borró el abierto, se abre el más reciente
+      const activo =
+        b.activo === id ? [...quedan].sort((x, y) => y.actualizado - x.actualizado)[0].id : b.activo;
+      publicar({ activo, torneos: quedan });
+    }
+    setElegido(null);
+    avisar('Torneo eliminado ✓');
+  };
 
   // ---------- Encabezado ----------
   const cambiarTitulo = (titulo: string) => mutar((t) => (t.titulo = titulo.slice(0, MAX_TITULO)));
@@ -214,13 +280,17 @@ function useAcciones() {
   // ---------- Respaldo ----------
   const exportarJSON = () => JSON.stringify(actual.current, null, 2);
 
+  /** Importa un respaldo como un torneo NUEVO (no pisa el que está abierto). */
   const importarJSON = (texto: string): boolean => {
     try {
       const d = JSON.parse(texto);
       if (!esRespaldo(d)) throw new Error('formato');
-      mutar((t) => Object.assign(t, limpiarTorneo(d)));
+      const t = limpiarTorneo(d);
+      const id = nuevoId();
+      const b = biblio.current;
+      publicar({ activo: id, torneos: [...b.torneos, { id, torneo: t, actualizado: Date.now() }] });
       setElegido(null);
-      avisar('Respaldo importado ✓');
+      avisar(`Respaldo importado como "${t.titulo}" ✓`);
       return true;
     } catch {
       avisar('Ese texto no es un respaldo válido.');
@@ -228,13 +298,34 @@ function useAcciones() {
     }
   };
 
+  /** Vacía el torneo abierto (jugadores, partidos, fixture y llaves). */
   const borrarTodo = () => {
-    mutar((t) => Object.assign(t, torneoVacio(), { titulo: t.titulo, vista: t.vista }));
+    mutar((t) => Object.assign(t, torneoVacio(t.titulo), { vista: t.vista }));
     setElegido(null);
   };
 
+  // Lista para la pantalla "Mis torneos": el más reciente primero
+  const torneos = useMemo(
+    () =>
+      [...biblioteca.torneos]
+        .sort((a, b) => b.actualizado - a.actualizado)
+        .map((g) => ({
+          id: g.id,
+          titulo: g.torneo.titulo,
+          jugadores: g.torneo.equipos.length,
+          partidos: g.torneo.partidos.length,
+          actualizado: g.actualizado,
+          activo: g.id === biblioteca.activo,
+        })),
+    [biblioteca],
+  );
+
   return {
     torneo,
+    torneos,
+    crearTorneo,
+    abrirTorneo,
+    eliminarTorneo,
     aviso,
     avisar,
     elegido,

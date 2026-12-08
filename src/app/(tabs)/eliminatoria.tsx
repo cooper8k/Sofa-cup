@@ -8,7 +8,7 @@ import { LlaveEliminatoria } from '@/components/eliminatoria/LlaveEliminatoria';
 
 export default function EliminatoriaScreen() {
   return (
-    <PantallaTorneo>
+    <PantallaTorneo seccion="copa">
       <ControlesLlave />
       <LlaveEliminatoria />
     </PantallaTorneo>

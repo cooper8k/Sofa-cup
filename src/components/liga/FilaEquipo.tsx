@@ -2,6 +2,7 @@
  * Una fila de la tabla de posiciones. Todas las celdas son editables:
  * nombre, club y estadísticas (por si quieres corregir algo a mano).
  */
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -94,7 +95,9 @@ export function FilaEquipo({ equipo: e, posicion, total, par }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`Eliminar ${e.nombre}`}
         style={({ pressed }) => [estilos.borrar, pressed && { backgroundColor: '#ff2e8822' }]}>
-        <Text style={estilos.borrarTexto}>×</Text>
+        {({ pressed }) => (
+          <Ionicons name="close" size={20} color={pressed ? colores.magenta : colores.apagado} />
+        )}
       </Pressable>
     </View>
   );
@@ -189,5 +192,4 @@ const estilos = StyleSheet.create({
     color: colores.lima,
   },
   borrar: { width: ANCHOS.borrar, height: 40, alignItems: 'center', justifyContent: 'center' },
-  borrarTexto: { color: colores.apagado, fontSize: 22 },
 });

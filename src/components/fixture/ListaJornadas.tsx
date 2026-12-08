@@ -89,14 +89,14 @@ function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActu
 
       {m.pid ? (
         <BotonIcono
-          icono="×"
+          icono="close"
           colorPresionado={colores.magenta}
           etiqueta="Deshacer resultado"
           onPress={() => deshacerResultadoFixture(m.id)}
         />
       ) : jugable ? (
         <BotonIcono
-          icono="▶"
+          icono="play"
           colorPresionado={colores.cian}
           etiqueta={`Jugar ${nl} contra ${nv} ahora`}
           onPress={jugarAhora}

@@ -74,9 +74,15 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 - Los ganadores **avanzan solos** a la siguiente ronda hasta coronar al **campeón**.
 - Si corriges un resultado, las rondas siguientes se recalculan.
 
+### 📚 Varios torneos
+- Guarda **todos los torneos que quieras** a la vez (ej. "Champions Viernes", "Liga Fin de Semana").
+- Botón **Torneos** arriba en cada pestaña: cambia de torneo, crea uno nuevo o elimina uno.
+- Cada torneo tiene sus propios jugadores, tabla, fixture y llaves.
+
 ### 💾 Extras
 - **Pantalla de carga** animada con el logo S-CUP.
 - **Exportar e importar respaldos** en JSON.
+- Íconos vectoriales (Ionicons) en toda la interfaz.
 - La app recuerda en qué pestaña quedaste.
 - Pensada para el celular, pero funciona también en tablet y en el navegador.
 - Accesible: etiquetas para lectores de pantalla y respeto a la opción "Reducir movimiento".
@@ -175,6 +181,7 @@ Sofa-cup/
 │   ├── app/                         ← Pantallas (Expo Router: cada archivo es una ruta)
 │   │   ├── _layout.tsx              fuentes, splash, estado global, pantalla de carga
 │   │   ├── resultados.tsx           modal "Resultados" (?modo=fixture | manual)
+│   │   ├── torneos.tsx              modal "Mis torneos" (cambiar, crear, eliminar)
 │   │   └── (tabs)/
 │   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria
 │   │       ├── index.tsx            pestaña Liga
@@ -187,7 +194,7 @@ Sofa-cup/
 │   │   ├── fixture.ts               round robin, próximo partido
 │   │   ├── eliminatoria.ts          llaves, ganador, penales, siembra
 │   │   ├── limpiar.ts               valida datos guardados e importados
-│   │   ├── almacenamiento.ts        guardar y cargar en el dispositivo
+│   │   ├── almacenamiento.ts        guardar y cargar la biblioteca de torneos
 │   │   ├── activar-almacenamiento*.ts  localStorage nativo (expo-sqlite) / web
 │   │   ├── utilidades.ts            ids, números, formatos
 │   │   └── TorneoContext.tsx        estado global + acciones (hook useTorneo)
@@ -255,9 +262,13 @@ TypeScript estricto · React Compiler · expo-sqlite · Google Fonts Saira.
   navegador) se pierden, así que exporta un respaldo de vez en cuando.
 - **Exportar respaldo**: en web descarga un archivo `.json`; en el celular abre el menú
   *Compartir* con el respaldo como texto (guárdalo en Notas, WhatsApp, correo, etc.).
-- **Importar respaldo**: pega ese texto en el cuadro de importación. **Reemplaza** todo lo actual.
-- Los respaldos son compatibles con la versión HTML original de la tabla
-  (clave `tablaPosiciones:v1`).
+- El respaldo exporta **el torneo abierto**.
+- **Importar respaldo**: pega ese texto en el cuadro de importación. Se agrega como un **torneo nuevo**
+  (no borra el que tienes abierto).
+- **Vaciar torneo** borra los jugadores y partidos solo del torneo abierto; los demás no se tocan.
+- Los respaldos son compatibles con la versión HTML original de la tabla. Si la app encuentra
+  datos de la versión anterior (de un solo torneo), los pasa solos a la nueva biblioteca
+  (clave `tablaPosiciones:v1` → `sofaCup:biblioteca:v2`).
 
 ## Comandos útiles
 

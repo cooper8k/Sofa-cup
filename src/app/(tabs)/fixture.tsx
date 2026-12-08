@@ -8,7 +8,7 @@ import { ProximoPartido } from '@/components/fixture/ProximoPartido';
 
 export default function FixtureScreen() {
   return (
-    <PantallaTorneo>
+    <PantallaTorneo seccion="fix">
       <ControlesFixture />
       <ProximoPartido />
     </PantallaTorneo>

@@ -70,7 +70,7 @@ export type Llave = {
 
 export type Vista = 'liga' | 'fix' | 'copa';
 
-/** Estado completo y persistente del torneo. */
+/** Estado completo de UN torneo (también es el formato de los respaldos). */
 export type Torneo = {
   titulo: string;
   equipos: Equipo[];
@@ -78,4 +78,21 @@ export type Torneo = {
   llave: Llave | null;
   fixture: Fixture | null;
   vista: Vista;
+};
+
+/** Un torneo guardado dentro de la biblioteca. */
+export type TorneoGuardado = {
+  id: string;
+  torneo: Torneo;
+  /** Última modificación (ms desde 1970), para ordenar la lista. */
+  actualizado: number;
+};
+
+/**
+ * Todo lo que guarda la app: varios torneos ("Champions Viernes",
+ * "Liga Fin de Semana"...) y cuál está abierto.
+ */
+export type Biblioteca = {
+  activo: string;
+  torneos: TorneoGuardado[];
 };

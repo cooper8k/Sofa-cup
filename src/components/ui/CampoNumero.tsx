@@ -62,11 +62,14 @@ export function CampoGol({
   onChange,
   etiqueta,
   onSubmit,
+  compacto,
 }: {
   valor: string;
   onChange: (t: string) => void;
   etiqueta: string;
   onSubmit?: () => void;
+  /** Versión más baja para pantallas angostas. */
+  compacto?: boolean;
 }) {
   return (
     <TextInput
@@ -77,7 +80,7 @@ export function CampoGol({
       selectTextOnFocus
       onSubmitEditing={onSubmit}
       accessibilityLabel={etiqueta}
-      style={estilos.gol}
+      style={[estilos.gol, compacto && estilos.golCompacto]}
     />
   );
 }
@@ -107,8 +110,10 @@ const estilos = StyleSheet.create({
     fontFamily: fuentes.condensadaNegra,
     fontStyle: 'italic',
     fontSize: 34,
+    lineHeight: 40,
     padding: 0,
     borderTopLeftRadius: 10,
     borderBottomRightRadius: 10,
   },
+  golCompacto: { width: 58, height: 48, fontSize: 28, lineHeight: 34 },
 });

@@ -36,7 +36,7 @@ export function ListaPartidosManuales() {
               {nv}
             </Text>
             <BotonIcono
-              icono="×"
+              icono="close"
               colorPresionado={colores.magenta}
               etiqueta={`Deshacer ${nl} contra ${nv}`}
               onPress={() => quitarPartido(m.id)}

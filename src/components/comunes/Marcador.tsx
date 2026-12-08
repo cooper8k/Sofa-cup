@@ -33,6 +33,7 @@ export function Marcador(p: Props) {
       onChange={p.alCambiarLocal}
       etiqueta={`Goles de ${p.nombreLocal}`}
       onSubmit={p.alEnviar}
+      compacto={angosto}
     />
   );
   const golV = (
@@ -41,19 +42,24 @@ export function Marcador(p: Props) {
       onChange={p.alCambiarVisita}
       etiqueta={`Goles de ${p.nombreVisita}`}
       onSubmit={p.alEnviar}
+      compacto={angosto}
     />
   );
-  const vs = <Text style={estilos.vs}>VS</Text>;
 
   if (angosto) {
-    // Móvil: local + goles / VS / visita + goles
+    // Móvil (compacto): local + goles / ── VS ── / visita + goles
+    // El VS va como separador fino para que la tarjeta entre sin hacer scroll.
     return (
-      <View style={estilos.caja}>
+      <View style={[estilos.caja, estilos.cajaCompacta]}>
         <View style={estilos.fila}>
           <View style={estilos.lado}>{p.izquierda}</View>
           {golL}
         </View>
-        <View style={estilos.centro}>{vs}</View>
+        <View style={estilos.separador}>
+          <View style={estilos.rayita} />
+          <Text style={[estilos.vs, estilos.vsCompacto]}>VS</Text>
+          <View style={estilos.rayita} />
+        </View>
         <View style={estilos.fila}>
           <View style={estilos.lado}>{p.derecha}</View>
           {golV}
@@ -67,7 +73,7 @@ export function Marcador(p: Props) {
     <View style={[estilos.caja, estilos.fila]}>
       <View style={estilos.lado}>{p.izquierda}</View>
       {golL}
-      {vs}
+      <Text style={estilos.vs}>VS</Text>
       {golV}
       <View style={estilos.lado}>{p.derecha}</View>
     </View>
@@ -100,9 +106,12 @@ const estilos = StyleSheet.create({
     padding: 14,
     gap: 10,
   },
+  cajaCompacta: { padding: 10, gap: 4 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   lado: { flex: 1 },
-  centro: { alignItems: 'center' },
+  separador: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  rayita: { flex: 1, height: 1, backgroundColor: colores.linea },
+  vsCompacto: { fontSize: 18, lineHeight: 22, textShadowRadius: 8, paddingRight: 4 },
   vs: {
     fontFamily: fuentes.condensadaNegra,
     fontStyle: 'italic',

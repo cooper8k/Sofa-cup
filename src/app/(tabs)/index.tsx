@@ -7,7 +7,7 @@ import { PantallaTorneo } from '@/components/comunes/PantallaTorneo';
 
 export default function LigaScreen() {
   return (
-    <PantallaTorneo>
+    <PantallaTorneo seccion="liga">
       <TablaPosiciones />
       <Leyenda />
       <NuevoPartido />

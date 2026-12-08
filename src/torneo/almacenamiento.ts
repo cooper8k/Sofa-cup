@@ -1,37 +1,55 @@
 /**
- * Guardado del torneo en el dispositivo.
+ * Guardado de la biblioteca de torneos en el dispositivo.
  *
  * Usamos el `localStorage` de siempre:
  *  - En web es el del navegador.
  *  - En iOS/Android lo provee `expo-sqlite/localStorage/install`
  *    (se activa en `activar-almacenamiento.ts`, importado en `src/app/_layout.tsx`).
  *
- * La clave es la misma que usaba el HTML original, así que los datos son
- * compatibles con él.
+ * Versiones del formato guardado:
+ *  - v1 (`tablaPosiciones:v1`): un único torneo. Es la clave que usaba el HTML
+ *    original y la primera versión de la app.
+ *  - v2 (`sofaCup:biblioteca:v2`): varios torneos. Si no existe pero hay un
+ *    torneo v1, se migra solo a la biblioteca (y el v1 se deja como estaba,
+ *    por si acaso).
  */
-import { esRespaldo, limpiarTorneo, torneoVacio } from './limpiar';
-import type { Torneo } from './tipos';
+import { bibliotecaNueva, esRespaldo, limpiarBiblioteca, limpiarTorneo } from './limpiar';
+import type { Biblioteca } from './tipos';
 
-const CLAVE = 'tablaPosiciones:v1';
+const CLAVE_V1 = 'tablaPosiciones:v1';
+const CLAVE_V2 = 'sofaCup:biblioteca:v2';
 
-/** Lee el torneo guardado (o uno vacío si no hay nada o está dañado). */
-export function cargarTorneo(): { torneo: Torneo; error?: string } {
+/** Lee la biblioteca guardada (o una nueva con un torneo vacío). */
+export function cargarBiblioteca(): { biblioteca: Biblioteca; error?: string } {
   try {
-    const raw = globalThis.localStorage?.getItem(CLAVE);
-    if (raw) {
-      const d = JSON.parse(raw);
-      if (esRespaldo(d)) return { torneo: limpiarTorneo(d) };
+    const almacen = globalThis.localStorage;
+
+    // Formato actual
+    const v2 = almacen?.getItem(CLAVE_V2);
+    if (v2) {
+      const b = limpiarBiblioteca(JSON.parse(v2));
+      if (b) return { biblioteca: b };
+    }
+
+    // Migración desde el formato de un solo torneo
+    const v1 = almacen?.getItem(CLAVE_V1);
+    if (v1) {
+      const d = JSON.parse(v1);
+      if (esRespaldo(d)) return { biblioteca: bibliotecaNueva(limpiarTorneo(d)) };
     }
   } catch {
-    return { torneo: torneoVacio(), error: 'No se pudo leer lo guardado en este dispositivo.' };
+    return {
+      biblioteca: bibliotecaNueva(),
+      error: 'No se pudo leer lo guardado en este dispositivo.',
+    };
   }
-  return { torneo: torneoVacio() };
+  return { biblioteca: bibliotecaNueva() };
 }
 
-/** Guarda el torneo. Devuelve false si falló (almacenamiento lleno o bloqueado). */
-export function guardarTorneo(t: Torneo): boolean {
+/** Guarda la biblioteca. Devuelve false si falló (almacenamiento lleno o bloqueado). */
+export function guardarBiblioteca(b: Biblioteca): boolean {
   try {
-    globalThis.localStorage?.setItem(CLAVE, JSON.stringify(t));
+    globalThis.localStorage?.setItem(CLAVE_V2, JSON.stringify(b));
     return true;
   } catch {
     return false;

@@ -4,6 +4,7 @@
  *   /resultados?modo=fixture  → calendario completo del fixture
  *   /resultados?modo=manual   → partidos anotados a mano
  */
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -31,7 +32,7 @@ export default function ResultadosScreen() {
           <TituloSeccion texto={esFixture ? 'Resultados del fixture' : 'Resultados manuales'} />
         </View>
         <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.cerrar}>
-          <Text style={estilos.cerrarTexto}>×</Text>
+          <Ionicons name="close" size={24} color={colores.tinta} />
         </Pressable>
       </View>
 
@@ -68,7 +69,6 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 12,
   },
-  cerrarTexto: { color: colores.tinta, fontSize: 24 },
   contenido: {
     width: '100%',
     maxWidth: 960,

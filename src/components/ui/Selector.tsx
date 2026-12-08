@@ -4,6 +4,7 @@
  * React Native no trae un "select" multiplataforma, así que mostramos un
  * botón con el valor actual y, al tocarlo, un modal con la lista de opciones.
  */
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -43,7 +44,7 @@ export function Selector<T extends string | number>({
         <Text style={[estilos.valor, !actual && estilos.vacio]} numberOfLines={1}>
           {actual?.etiqueta ?? marcador}
         </Text>
-        <Text style={estilos.flecha}>▾</Text>
+        <Ionicons name="chevron-down" size={16} color={colores.apagado} />
       </Pressable>
 
       <Modal
@@ -101,7 +102,6 @@ const estilos = StyleSheet.create({
     textTransform: 'uppercase',
   },
   vacio: { color: colores.apagado, textTransform: 'none' },
-  flecha: { color: colores.apagado, fontSize: 14 },
   fondo: {
     flex: 1,
     backgroundColor: '#050811e6',

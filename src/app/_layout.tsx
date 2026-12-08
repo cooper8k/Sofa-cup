@@ -6,8 +6,8 @@
  *  2. Carga las fuentes Saira y mantiene el splash nativo hasta que estén
  *     listas; luego muestra la pantalla de carga animada (logo S-CUP).
  *  3. Envuelve todo en <TorneoProvider> (estado compartido).
- *  4. Define la navegación: las pestañas `(tabs)` y la pantalla modal
- *     `resultados`.
+ *  4. Define la navegación: las pestañas `(tabs)` y las pantallas modales
+ *     `resultados` y `torneos`.
  */
 // Debe ir antes que cualquier código que lea el almacenamiento
 import '@/torneo/activar-almacenamiento';
@@ -71,6 +71,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo } }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="resultados" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="torneos" options={{ presentation: 'modal' }} />
         </Stack>
         {/* Mensajes cortos, por encima de todas las pantallas */}
         <Aviso />

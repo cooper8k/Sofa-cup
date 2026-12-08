@@ -4,7 +4,7 @@
  * así la app nunca se rompe por un JSON mal formado.
  */
 import { CAMPOS } from './tabla';
-import type { Equipo, Fixture, Llave, Torneo } from './tipos';
+import type { Biblioteca, Equipo, Fixture, Llave, Torneo } from './tipos';
 import {
   enteroSeguro,
   gol,
@@ -18,15 +18,40 @@ import {
 // Los datos de entrada no tienen tipo conocido.
 type Cualquiera = any;
 
-/** Estado inicial de una app recién instalada. */
-export const torneoVacio = (): Torneo => ({
-  titulo: TITULO_POR_DEFECTO,
+/** Torneo nuevo, sin jugadores. */
+export const torneoVacio = (titulo = TITULO_POR_DEFECTO): Torneo => ({
+  titulo,
   equipos: [],
   partidos: [],
   llave: null,
   fixture: null,
   vista: 'liga',
 });
+
+/** Biblioteca con un solo torneo (app recién instalada o recién migrada). */
+export function bibliotecaNueva(torneo: Torneo = torneoVacio()): Biblioteca {
+  const id = nuevoId();
+  return { activo: id, torneos: [{ id, torneo, actualizado: Date.now() }] };
+}
+
+/**
+ * Valida una biblioteca guardada. Descarta los torneos dañados y, si el
+ * torneo activo ya no existe, abre el primero. Devuelve null si no queda
+ * ningún torneo válido.
+ */
+export function limpiarBiblioteca(d: Cualquiera): Biblioteca | null {
+  if (!d || !Array.isArray(d.torneos)) return null;
+  const torneos = (d.torneos as Cualquiera[])
+    .filter((g) => g && esRespaldo(g.torneo))
+    .map((g) => ({
+      id: String(g.id || nuevoId()),
+      torneo: limpiarTorneo(g.torneo),
+      actualizado: Number(g.actualizado) || 0,
+    }));
+  if (!torneos.length) return null;
+  const activo = torneos.some((g) => g.id === d.activo) ? String(d.activo) : torneos[0].id;
+  return { activo, torneos };
+}
 
 /** ¿Parece un respaldo válido? (mínimo: tiene la lista de equipos) */
 export const esRespaldo = (d: unknown): boolean =>

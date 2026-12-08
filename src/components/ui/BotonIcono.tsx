@@ -1,19 +1,26 @@
 /**
- * Botón cuadrado pequeño con un símbolo (× para deshacer, ▶ para jugar).
- * Al presionarlo, el símbolo toma `colorPresionado`.
+ * Botón cuadrado pequeño con un ícono vectorial (Ionicons): "close" para
+ * deshacer, "play" para jugar, etc. Al presionarlo, el ícono toma
+ * `colorPresionado`.
  */
-import { Pressable, StyleSheet, Text } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import type { ComponentProps } from 'react';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { colores } from '@/theme/tema';
 
+/** Nombres válidos de Ionicons (ver https://icons.expo.fyi). */
+export type NombreIcono = ComponentProps<typeof Ionicons>['name'];
+
 type Props = {
-  icono: string;
+  icono: NombreIcono;
   etiqueta: string;
   onPress: () => void;
   colorPresionado: string;
+  tamano?: number;
 };
 
-export function BotonIcono({ icono, etiqueta, onPress, colorPresionado }: Props) {
+export function BotonIcono({ icono, etiqueta, onPress, colorPresionado, tamano = 18 }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -21,7 +28,7 @@ export function BotonIcono({ icono, etiqueta, onPress, colorPresionado }: Props)
       accessibilityLabel={etiqueta}
       style={estiloIcono}>
       {({ pressed }) => (
-        <Text style={[estilos.texto, pressed && { color: colorPresionado }]}>{icono}</Text>
+        <Ionicons name={icono} size={tamano} color={pressed ? colorPresionado : colores.apagado} />
       )}
     </Pressable>
   );
@@ -29,7 +36,6 @@ export function BotonIcono({ icono, etiqueta, onPress, colorPresionado }: Props)
 
 const estilos = StyleSheet.create({
   caja: { width: 40, height: 36, alignItems: 'center', justifyContent: 'center' },
-  texto: { color: colores.apagado, fontSize: 17 },
 });
 
 /** Mismo tamaño que el botón: sirve de hueco para mantener columnas alineadas. */

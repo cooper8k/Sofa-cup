@@ -1,0 +1,161 @@
+/**
+ * Calendario completo del fixture, fecha por fecha (se ve en la pantalla
+ * "Resultados"). En cada partido puedes:
+ *   ▶  jugarlo ahora (aunque no sea su turno)
+ *   ×  deshacer su resultado
+ */
+import { router } from 'expo-router';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+
+import { BotonIcono, estiloIcono } from '@/components/ui/BotonIcono';
+import { Subtitulo } from '@/components/ui/Tarjeta';
+import { partidoActual } from '@/torneo/fixture';
+import { buscarEquipo, nombreDe } from '@/torneo/tabla';
+import type { PartidoFixture } from '@/torneo/tipos';
+import { useTorneo } from '@/torneo/TorneoContext';
+import { colores, fuentes } from '@/theme/tema';
+
+export function ListaJornadas() {
+  const { torneo, elegido } = useTorneo();
+  const { width } = useWindowDimensions();
+  const F = torneo.fixture;
+  if (!F) return null;
+
+  const todos = F.jornadas.flat();
+  const jugados = todos.filter((m) => m.pid).length;
+  const enFixture = new Set(todos.flatMap((m) => [m.local, m.visita]));
+  const actualId = partidoActual(torneo, elegido)?.m.id;
+  // Dos columnas en pantallas anchas
+  const columnas = width >= 700 ? 2 : 1;
+
+  return (
+    <View>
+      <Subtitulo texto={`Fixture · ${jugados} de ${todos.length} jugados`} />
+      <View style={estilos.grilla}>
+        {F.jornadas.map((partidos, j) => {
+          // Quién descansa en esta fecha (número impar de equipos)
+          const juegan = new Set(partidos.flatMap((m) => [m.local, m.visita]));
+          const descansan = [...enFixture].filter((id) => !juegan.has(id) && buscarEquipo(torneo, id));
+          const esVuelta = F.vuelta && j >= F.jornadas.length / 2;
+
+          return (
+            <View key={j} style={[estilos.jornada, { width: columnas === 2 ? '48.5%' : '100%' }]}>
+              <Text style={estilos.tituloJornada}>
+                Fecha {j + 1}
+                {esVuelta ? ' · vuelta' : ''}
+              </Text>
+              {partidos.map((m) => (
+                <FilaFixture key={m.id} partido={m} esActual={m.id === actualId} />
+              ))}
+              {descansan.length > 0 && (
+                <Text style={estilos.descansa}>
+                  Descansa: {descansan.map((id) => nombreDe(torneo, id)).join(', ')}
+                </Text>
+              )}
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActual: boolean }) {
+  const { torneo, elegirPartido, deshacerResultadoFixture } = useTorneo();
+  const resultado = m.pid ? torneo.partidos.find((x) => x.id === m.pid) : undefined;
+  const ganaLocal = !!resultado && resultado.gl > resultado.gv;
+  const ganaVisita = !!resultado && resultado.gv > resultado.gl;
+  const jugable = !m.pid && !!buscarEquipo(torneo, m.local) && !!buscarEquipo(torneo, m.visita);
+  const nl = nombreDe(torneo, m.local);
+  const nv = nombreDe(torneo, m.visita);
+
+  const jugarAhora = () => {
+    elegirPartido(m.id);
+    // Cierra "Resultados" y vuelve a la pestaña Fixture
+    router.dismissTo('/fixture');
+  };
+
+  return (
+    <View style={[estilos.fila, esActual && estilos.filaActual]}>
+      <Text style={[estilos.nombre, estilos.derecha, ganaLocal && estilos.gano]} numberOfLines={1}>
+        {nl}
+      </Text>
+      <Text style={[estilos.resultado, !resultado && estilos.pendiente]}>
+        {resultado ? `${resultado.gl} - ${resultado.gv}` : 'vs'}
+      </Text>
+      <Text style={[estilos.nombre, ganaVisita && estilos.gano]} numberOfLines={1}>
+        {nv}
+      </Text>
+
+      {m.pid ? (
+        <BotonIcono
+          icono="×"
+          colorPresionado={colores.magenta}
+          etiqueta="Deshacer resultado"
+          onPress={() => deshacerResultadoFixture(m.id)}
+        />
+      ) : jugable ? (
+        <BotonIcono
+          icono="▶"
+          colorPresionado={colores.cian}
+          etiqueta={`Jugar ${nl} contra ${nv} ahora`}
+          onPress={jugarAhora}
+        />
+      ) : (
+        <View style={estiloIcono} />
+      )}
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8 },
+  jornada: { backgroundColor: colores.panel1, borderWidth: 1, borderColor: colores.linea, padding: 12 },
+  tituloJornada: {
+    fontFamily: fuentes.condensadaNegra,
+    fontStyle: 'italic',
+    fontSize: 19,
+    color: colores.cian,
+    textTransform: 'uppercase',
+    marginBottom: 6,
+  },
+  fila: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#ffffff0f',
+  },
+  filaActual: { backgroundColor: '#c6ff3d12' },
+  nombre: {
+    flex: 1,
+    fontFamily: fuentes.condensadaSemi,
+    fontSize: 15,
+    color: colores.tinta,
+    textTransform: 'uppercase',
+  },
+  derecha: { textAlign: 'right' },
+  gano: { color: colores.lima },
+  resultado: {
+    minWidth: 58,
+    textAlign: 'center',
+    fontFamily: fuentes.condensadaNegra,
+    fontStyle: 'italic',
+    fontSize: 18,
+    color: colores.tinta,
+    backgroundColor: colores.textoSobreAcento,
+    borderWidth: 1,
+    borderColor: colores.linea,
+    paddingHorizontal: 8,
+  },
+  pendiente: { color: colores.apagado, fontStyle: 'normal', fontSize: 14, fontFamily: fuentes.condensadaSemi },
+  descansa: {
+    color: colores.apagado,
+    fontFamily: fuentes.texto,
+    fontSize: 14,
+    paddingTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#ffffff0f',
+  },
+});

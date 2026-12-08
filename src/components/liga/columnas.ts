@@ -10,7 +10,6 @@ export const ANCHOS = {
   num: 58,
   dg: 58,
   pts: 64,
-  borrar: 44,
 } as const;
 
 /**

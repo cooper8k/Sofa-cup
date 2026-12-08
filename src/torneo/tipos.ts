@@ -68,7 +68,8 @@ export type Llave = {
   rounds: Cruce[][];
 };
 
-export type Vista = 'liga' | 'fix' | 'copa';
+/** Pestaña abierta: liga, fixture, eliminatoria (copa) o jugadores. */
+export type Vista = 'liga' | 'fix' | 'copa' | 'jug';
 
 /** Estado completo de UN torneo (también es el formato de los respaldos). */
 export type Torneo = {

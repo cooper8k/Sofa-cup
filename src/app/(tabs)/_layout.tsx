@@ -1,5 +1,5 @@
 /**
- * Barra de pestañas inferior: Liga · Fixture · Eliminatoria.
+ * Barra de pestañas inferior: Liga · Fixture · Eliminatoria · Jugadores.
  *
  * La app recuerda la última pestaña usada (campo `vista` del torneo) y,
  * al abrir, salta a ella.
@@ -14,7 +14,12 @@ import { useTorneo } from '@/torneo/TorneoContext';
 import { colores, fuentes } from '@/theme/tema';
 
 /** Nombre de archivo de cada pestaña → valor de `vista` guardado. */
-const VISTA_DE_RUTA: Record<string, Vista> = { index: 'liga', fixture: 'fix', eliminatoria: 'copa' };
+const VISTA_DE_RUTA: Record<string, Vista> = {
+  index: 'liga',
+  fixture: 'fix',
+  eliminatoria: 'copa',
+  jugadores: 'jug',
+};
 
 /** Íconos vectoriales (Ionicons): relleno si la pestaña está activa, contorno si no. */
 type NombreIcono = ComponentProps<typeof Ionicons>['name'];
@@ -32,6 +37,7 @@ export default function TabsLayout() {
   useEffect(() => {
     if (vistaInicial === 'fix') router.navigate('/fixture');
     else if (vistaInicial === 'copa') router.navigate('/eliminatoria');
+    else if (vistaInicial === 'jug') router.navigate('/jugadores');
   }, [vistaInicial]);
 
   return (
@@ -54,6 +60,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Liga', tabBarIcon: icono('podium', 'podium-outline') }} />
       <Tabs.Screen name="fixture" options={{ title: 'Fixture', tabBarIcon: icono('calendar', 'calendar-outline') }} />
       <Tabs.Screen name="eliminatoria" options={{ title: 'Eliminatoria', tabBarIcon: icono('trophy', 'trophy-outline') }} />
+      <Tabs.Screen name="jugadores" options={{ title: 'Jugadores', tabBarIcon: icono('people', 'people-outline') }} />
     </Tabs>
   );
 }

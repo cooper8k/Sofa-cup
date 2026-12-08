@@ -50,12 +50,19 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 ## Funciones
 
 ### 🏟️ Liga (tabla de posiciones)
-- Agrega jugadores o equipos con su club opcional (por ejemplo, "Juan — Real Madrid").
+- Muestra a todos los jugadores con su club (por ejemplo, "Juan — Real Madrid").
 - Tabla con **PJ, PG, PE, PP, GF, GC, DG y PTS**, ordenada automáticamente.
 - Colores de zona: **oro** para el líder, **cian** para los puestos 2 a 4 y **magenta** para el último.
-- Todas las celdas son editables, por si necesitas corregir algo a mano.
+- La tabla es de **solo lectura**: se llena únicamente con los partidos, así nadie puede "arreglar" los puntos a mano.
 - **Agregar partido**: eliges local y visita, escribes el marcador y se suma a la tabla.
 - Historial de partidos anotados a mano, con opción de **deshacer** cualquiera (se resta de la tabla).
+
+### 👥 Jugadores
+- Pestaña para **agregar** jugadores o equipos, con su club opcional.
+- Es el **único lugar** donde se cambian sus datos: toca el nombre o el club para editarlo.
+- Cada tarjeta muestra el puesto, puntos y récord (G/E/P) del jugador.
+- **Eliminar** a un jugador pide confirmación; sus partidos ya jugados siguen contando para los rivales.
+- No se permiten nombres vacíos ni repetidos.
 
 ### 📅 Fixture (todos contra todos)
 - Genera el calendario completo con el **método del círculo**: en cada fecha todos juegan una vez.
@@ -89,7 +96,7 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 
 ## Cómo se usa
 
-1. **Agrega a los jugadores** en la parte de arriba (nombre y club opcional) y toca **+ Agregar**.
+1. En la pestaña **Jugadores**, agrega a cada jugador (nombre y club opcional) y toca **+ Agregar**.
 2. Elige cómo jugar:
    - **Partidos sueltos**: en la pestaña *Liga*, usa "Agregar partido".
    - **Torneo completo**: en *Fixture*, elige el formato y toca **Generar fixture**. La app te
@@ -98,7 +105,8 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
    **Generar llaves**. Entran los mejores de la tabla.
 4. Escribe los goles de cada cruce y la app hace avanzar a los ganadores.
 
-> 💡 El nombre del torneo (arriba, en grande) también se puede editar: tócalo y escribe.
+> 💡 El nombre del torneo se edita en la pestaña *Jugadores* (arriba, en grande): tócalo y escribe.
+> Para corregir un resultado, deshaz el partido y vuelve a anotarlo: la tabla no se edita a mano.
 
 ## Reglas de la tabla
 
@@ -183,10 +191,11 @@ Sofa-cup/
 │   │   ├── resultados.tsx           modal "Resultados" (?modo=fixture | manual)
 │   │   ├── torneos.tsx              modal "Mis torneos" (cambiar, crear, eliminar)
 │   │   └── (tabs)/
-│   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria
+│   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria · Jugadores
 │   │       ├── index.tsx            pestaña Liga
 │   │       ├── fixture.tsx          pestaña Fixture
-│   │       └── eliminatoria.tsx     pestaña Eliminatoria
+│   │       ├── eliminatoria.tsx     pestaña Eliminatoria
+│   │       └── jugadores.tsx        pestaña Jugadores (agregar y editar)
 │   │
 │   ├── torneo/                      ← Lógica del torneo (TypeScript puro, sin interfaz)
 │   │   ├── tipos.ts                 forma de los datos (Torneo, Equipo, Partido…)
@@ -202,7 +211,8 @@ Sofa-cup/
 │   ├── components/
 │   │   ├── ui/                      piezas genéricas: Boton, Selector, CampoNumero, Tarjeta…
 │   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga
-│   │   ├── liga/                    tabla de posiciones, nuevo partido, historial
+│   │   ├── liga/                    tabla de posiciones (solo lectura), nuevo partido, historial
+│   │   ├── jugadores/               lista y tarjeta editable de cada jugador
 │   │   ├── fixture/                 controles, próximo partido, lista de fechas
 │   │   └── eliminatoria/            controles, llave, cruce, campeón
 │   │

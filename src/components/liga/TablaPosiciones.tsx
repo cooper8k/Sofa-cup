@@ -1,9 +1,12 @@
 /**
  * Tabla de posiciones completa: cabecera de columnas + una fila por equipo,
- * ordenada automáticamente. En el teléfono se desliza de lado.
+ * ordenada automáticamente. Es de SOLO LECTURA: se llena con los partidos.
+ * En el teléfono se desliza de lado.
  */
+import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Boton } from '@/components/ui/Boton';
 import { useTablaOrdenada } from '@/torneo/TorneoContext';
 import { colores, fuentes } from '@/theme/tema';
 
@@ -22,7 +25,6 @@ const COLUMNAS: [string, number, string][] = [
   ['GC', ANCHOS.num, 'Goles en contra'],
   ['DG', ANCHOS.dg, 'Diferencia de goles'],
   ['PTS', ANCHOS.pts, 'Puntos'],
-  ['', ANCHOS.borrar, ''],
 ];
 
 export function TablaPosiciones() {
@@ -51,8 +53,12 @@ export function TablaPosiciones() {
         </View>
       </ScrollView>
 
+      {/* Sin jugadores: lleva a la pestaña donde se agregan */}
       {lista.length === 0 && (
-        <Text style={estilos.vacio}>Aún no hay equipos. Agrega el primero arriba.</Text>
+        <View style={estilos.vacioCaja}>
+          <Text style={estilos.vacio}>Aún no hay jugadores en este torneo.</Text>
+          <Boton titulo="Agregar jugadores" onPress={() => router.navigate('/jugadores')} />
+        </View>
       )}
     </View>
   );
@@ -106,8 +112,8 @@ const estilos = StyleSheet.create({
     textAlign: 'center',
     paddingVertical: 14,
   },
+  vacioCaja: { alignItems: 'center', gap: 14, paddingVertical: 32, paddingHorizontal: 20 },
   vacio: {
-    padding: 40,
     textAlign: 'center',
     color: colores.apagado,
     fontFamily: fuentes.texto,

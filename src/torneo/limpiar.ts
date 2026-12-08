@@ -92,7 +92,7 @@ export function limpiarTorneo(d: Cualquiera): Torneo {
     partidos,
     llave: limpiarLlave(d.llave),
     fixture: limpiarFixture(d.fixture),
-    vista: d.vista === 'copa' || d.vista === 'fix' ? d.vista : 'liga',
+    vista: ['fix', 'copa', 'jug'].includes(d.vista) ? d.vista : 'liga',
   };
 }
 

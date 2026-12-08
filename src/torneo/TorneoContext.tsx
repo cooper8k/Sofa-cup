@@ -21,7 +21,7 @@ import { crearLlave, propagar } from './eliminatoria';
 import { roundRobin } from './fixture';
 import { esRespaldo, limpiarTorneo, torneoVacio } from './limpiar';
 import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
-import type { Biblioteca, Campo, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
+import type { Biblioteca, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
 import { gol, MAX_CLUB, MAX_NOMBRE, MAX_TITULO, mezclar, nuevoId } from './utilidades';
 
 /** Copia profunda: el estado es JSON puro, así que esto alcanza. */
@@ -149,18 +149,39 @@ function useAcciones() {
     return true;
   };
 
-  /** Cambia nombre, club o cualquier estadística escrita a mano en la tabla. */
-  const editarEquipo = (id: string, campo: Campo | 'nombre' | 'club', valor: string | number) =>
+  /**
+   * Cambia el nombre o el club de un jugador (pestaña Jugadores).
+   * Las estadísticas NO se editan a mano: solo cambian al sumar o deshacer
+   * partidos, así la tabla siempre refleja los resultados reales.
+   */
+  const editarEquipo = (id: string, campo: 'nombre' | 'club', valorCrudo: string): boolean => {
+    const valor = valorCrudo.trim();
+    if (campo === 'nombre') {
+      if (!valor) return avisar('El nombre no puede quedar vacío.'), false;
+      const repetido = actual.current.equipos.some(
+        (e) => e.id !== id && e.nombre.toLowerCase() === valor.toLowerCase(),
+      );
+      if (repetido) return avisar('Ya hay otro jugador con ese nombre.'), false;
+    }
     mutar((t) => {
       const e = t.equipos.find((x) => x.id === id);
       if (!e) return;
-      if (campo === 'nombre') e.nombre = String(valor).slice(0, MAX_NOMBRE);
-      else if (campo === 'club') e.club = String(valor).slice(0, MAX_CLUB);
-      else e[campo] = Number(valor);
+      if (campo === 'nombre') e.nombre = valor.slice(0, MAX_NOMBRE);
+      else e.club = valor.slice(0, MAX_CLUB);
     });
+    avisar('Jugador actualizado ✓');
+    return true;
+  };
 
-  const eliminarEquipo = (id: string) =>
+  /**
+   * Quita a un jugador del torneo. Los partidos que ya jugó siguen sumados
+   * en la tabla de sus rivales y en el historial (con el nombre que tenía).
+   */
+  const eliminarEquipo = (id: string) => {
+    const nombre = actual.current.equipos.find((x) => x.id === id)?.nombre;
     mutar((t) => (t.equipos = t.equipos.filter((x) => x.id !== id)));
+    if (nombre) avisar(`${nombre} eliminado ✓`);
+  };
 
   // ---------- Partidos anotados a mano ----------
   const agregarPartido = (local: string, visita: string, gl: number, gv: number): boolean => {

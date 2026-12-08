@@ -1,14 +1,14 @@
 /**
  * Cabecera de las pestañas. Cambia según la sección:
  *
- *  Liga (completa):
- *    [CLASIFICACIÓN]                     [Torneos]
+ *  Jugadores (completa):
+ *    [JUGADORES]                         [Torneos]
  *    NOMBRE DEL TORNEO (editable)
  *    explicación + formulario "agregar jugador"
  *
- *  Fixture / Eliminatoria (compacta, deja más espacio a los partidos):
+ *  Liga / Fixture / Eliminatoria (compacta, deja más espacio al contenido):
  *    [NOMBRE DEL TORNEO]                 [Torneos]
- *    FIXTURE Y FECHAS  /  LLAVES ELIMINATORIAS
+ *    TABLA DE POSICIONES / FIXTURE Y FECHAS / LLAVES ELIMINATORIAS
  *
  * El botón "Torneos" abre la pantalla para cambiar, crear o borrar torneos.
  */
@@ -24,14 +24,15 @@ import { MAX_CLUB, MAX_NOMBRE, MAX_TITULO } from '@/torneo/utilidades';
 import { colores, fuentes } from '@/theme/tema';
 
 /** Título grande de las secciones compactas. */
-const TITULOS: Record<Exclude<Vista, 'liga'>, string> = {
+const TITULOS: Record<Exclude<Vista, 'jug'>, string> = {
+  liga: 'Tabla de posiciones',
   fix: 'Fixture y fechas',
   copa: 'Llaves eliminatorias',
 };
 
 export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
   const { torneo, torneos, cambiarTitulo } = useTorneo();
-  const completa = seccion === 'liga';
+  const completa = seccion === 'jug';
 
   return (
     <View style={[estilos.cabecera, !completa && estilos.cabeceraCompacta]}>
@@ -39,7 +40,7 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
       <View style={estilos.filaSuperior}>
         <View style={estilos.tag}>
           <Text style={estilos.tagTexto} numberOfLines={1}>
-            {completa ? 'CLASIFICACIÓN' : torneo.titulo.toUpperCase()}
+            {completa ? 'JUGADORES' : torneo.titulo.toUpperCase()}
           </Text>
         </View>
         <Pressable
@@ -62,7 +63,7 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
             style={estilos.titulo}
           />
           <Text style={estilos.sub}>
-            Agrega a los jugadores, arma el fixture y anota los marcadores: la tabla se calcula sola.
+            Agrega a los jugadores con su club. Aquí puedes cambiar sus datos; la tabla se calcula sola con los partidos.
           </Text>
           <FormularioJugador />
         </>
@@ -81,7 +82,7 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
   );
 }
 
-/** Formulario "Jugador o equipo" + "Club" + botón Agregar (solo en Liga). */
+/** Formulario "Jugador o equipo" + "Club" + botón Agregar (solo en Jugadores). */
 function FormularioJugador() {
   const { agregarEquipo } = useTorneo();
   const [nombre, setNombre] = useState('');

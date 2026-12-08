@@ -1,21 +1,24 @@
-The MIT License (MIT)
+Sofa Cup
+Copyright (c) 2026 cooper8k. Todos los derechos reservados.
 
-Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+Este software, su código fuente, diseño, logotipo "S-CUP" y nombre "Sofa Cup"
+son propiedad de su autor. No se permite copiar, modificar, distribuir,
+sublicenciar ni vender este software o partes de él sin autorización previa
+y por escrito del autor.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O
+IMPLÍCITAS. EN NINGÚN CASO EL AUTOR SERÁ RESPONSABLE DE DAÑOS O PÉRDIDAS
+DERIVADOS DEL USO DEL SOFTWARE.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+-------------------------------------------------------------------------------
+Componentes de terceros
+-------------------------------------------------------------------------------
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+La app incluye componentes de terceros que conservan sus propias licencias
+(ver también la carpeta node_modules de cada paquete):
+
+- Expo, React Native, React y sus módulos ............ MIT
+- Fuentes Saira y Saira Condensed (Omnibus-Type) ...... SIL Open Font License 1.1
+- Ionicons ............................................ MIT
+- Material Icons y Material Design Icons .............. Apache 2.0
+- Font Awesome 4 (fuente) ............................. SIL Open Font License 1.1

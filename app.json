@@ -1,21 +1,34 @@
 {
   "expo": {
-    "name": "Sofa-Cup",
+    "name": "Sofa Cup",
     "slug": "Sofa-Cup",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sofacup",
-    "userInterfaceStyle": "automatic",
-    "ios": {},
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.cooper8k.sofacup",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
     "android": {
+      "package": "com.cooper8k.sofacup",
       "adaptiveIcon": {
         "backgroundColor": "#070b16",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "output": "single",

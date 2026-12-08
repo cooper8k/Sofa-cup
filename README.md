@@ -26,6 +26,7 @@
 - [Reglas de la tabla](#reglas-de-la-tabla)
 - [Instalación para desarrollo](#instalación-para-desarrollo)
 - [Generar la app (APK)](#generar-la-app-apk)
+- [Publicar en la web (Cloudflare Pages)](#publicar-en-la-web-cloudflare-pages)
 - [Estructura del proyecto](#estructura-del-proyecto)
 - [Arquitectura](#arquitectura)
 - [Personalización](#personalización)
@@ -81,14 +82,23 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 - Los ganadores **avanzan solos** a la siguiente ronda hasta coronar al **campeón**.
 - Si corriges un resultado, las rondas siguientes se recalculan.
 
+### 🚀 Pantalla de inicio
+- Aparece **cada vez que abres la app**, después del logo.
+- **Crear torneo**: escribes el nombre (ej. "Copa Psicola") y entras directo a él.
+- **Continuar torneo**: abre *Mis torneos* para elegir con cuál seguir.
+- **La primera vez** no hay ninguna tabla creada de antemano: la app te da la bienvenida y te
+  pide el nombre de tu torneo (el teclado se abre solo).
+
 ### 📚 Varios torneos
-- Guarda **todos los torneos que quieras** a la vez (ej. "Champions Viernes", "Liga Fin de Semana").
+- Guarda **todos los torneos que quieras** a la vez (ej. "Copa Psicola", "Liga Fin de Semana").
 - Botón **Torneos** arriba en cada pestaña: cambia de torneo, crea uno nuevo o elimina uno.
 - Cada torneo tiene sus propios jugadores, tabla, fixture y llaves.
 
 ### 💾 Extras
 - **Pantalla de carga** animada con el logo S-CUP.
-- **Exportar e importar respaldos** en JSON.
+- **Fondo con balones de fútbol** tenues (5 diseños distintos) en la carga y en toda la app;
+  quedan fijos al hacer scroll.
+- **Exportar e importar respaldos** en JSON, con mensajes claros si un archivo no sirve.
 - Íconos vectoriales (Ionicons) en toda la interfaz.
 - La app recuerda en qué pestaña quedaste.
 - Pensada para el celular, pero funciona también en tablet y en el navegador.
@@ -96,14 +106,16 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 
 ## Cómo se usa
 
-1. En la pestaña **Jugadores**, agrega a cada jugador (nombre y club opcional) y toca **+ Agregar**.
-2. Elige cómo jugar:
+1. Al abrir la app, escribe el nombre del torneo y toca **Crear torneo** (o **Continuar torneo**
+   para elegir uno guardado).
+2. En la pestaña **Jugadores**, agrega a cada jugador (nombre y club opcional) y toca **+ Agregar**.
+3. Elige cómo jugar:
    - **Partidos sueltos**: en la pestaña *Liga*, usa "Agregar partido".
    - **Torneo completo**: en *Fixture*, elige el formato y toca **Generar fixture**. La app te
      dice quién juega; anota el marcador y toca **Guardar resultado**.
-3. Cuando quieras una fase final, ve a *Eliminatoria*, elige el formato y toca
+4. Cuando quieras una fase final, ve a *Eliminatoria*, elige el formato y toca
    **Generar llaves**. Entran los mejores de la tabla.
-4. Escribe los goles de cada cruce y la app hace avanzar a los ganadores.
+5. Escribe los goles de cada cruce y la app hace avanzar a los ganadores.
 
 > 💡 El nombre del torneo se edita en la pestaña *Jugadores* (arriba, en grande): tócalo y escribe.
 > Para corregir un resultado, deshaz el partido y vuelve a anotarlo: la tabla no se edita a mano.
@@ -165,10 +177,12 @@ npx eas-cli@latest build --platform android --profile preview
 
 La primera vez te pedirá:
 
-- **Crear el proyecto en EAS** → sí.
-- **Nombre del paquete Android** (`android.package`), por ejemplo `com.tunombre.sofacup` → elígelo
-  bien, porque después no conviene cambiarlo.
-- **Generar un keystore** (la firma de la app) → sí; EAS lo guarda por ti.
+- **Crear el proyecto en EAS** → sí (agrega `extra.eas.projectId` en `app.json`; súbelo al repo).
+- **Generar un keystore** (la firma de la app) → sí; EAS lo guarda por ti. No lo pierdas: sin él
+  no se pueden publicar actualizaciones en Google Play.
+
+El identificador de la app ya está definido en `app.json`: `com.cooper8k.sofacup` (Android e
+iOS). Una vez publicada en una tienda **no se puede cambiar**.
 
 Al terminar (10 a 20 minutos) verás un **link y un QR**: ábrelo en el celular, descarga el `.apk`
 e instálalo (Android pedirá permiso para "instalar apps de origen desconocido").
@@ -181,13 +195,64 @@ e instálalo (Android pedirá permiso para "instalar apps de origen desconocido"
 > **iPhone:** para instalarla en un iPhone real o publicarla en la App Store se necesita una
 > membresía de Apple Developer.
 
+### Publicar en las tiendas
+
+```bash
+# Google Play: genera el .aab firmado y súbelo
+npx eas-cli@latest build --platform android --profile production
+npx eas-cli@latest submit --platform android   # o súbelo a mano en Play Console
+
+# App Store (requiere Apple Developer)
+npx eas-cli@latest build --platform ios --profile production
+npx eas-cli@latest submit --platform ios
+```
+
+`production` sube el número de versión interno solo (`autoIncrement`). Para una versión nueva
+visible al usuario, cambia `version` en `app.json` (p. ej. `1.0.0` → `1.1.0`).
+
+Las tiendas piden una **política de privacidad** con URL pública: usa la de la versión web,
+`https://<tu-sitio>.pages.dev/privacidad` (ver abajo).
+
+## Publicar en la web (Cloudflare Pages)
+
+La app también funciona en el navegador. `npm run build:web` (= `expo export -p web`) genera
+la carpeta `dist/` con un sitio estático de una sola página.
+
+**Opción A: conectar el repositorio de GitHub** (se republica sola en cada push)
+
+En Cloudflare → *Workers & Pages* → *Create* → *Pages* → *Connect to Git*, y configura:
+
+| Campo                  | Valor               |
+|------------------------|---------------------|
+| Framework preset       | None                |
+| Build command          | `npm run build:web` |
+| Build output directory | `dist`              |
+| Variable de entorno    | `NODE_VERSION` = `22` (o superior) |
+
+**Opción B: subir desde tu PC**
+
+```bash
+npm run build:web
+npx wrangler pages deploy dist --project-name sofa-cup
+```
+
+Notas:
+
+- No hace falta configurar redirecciones: si Cloudflare no encuentra un archivo, sirve
+  `index.html` y Expo Router abre la pantalla correcta (`/fixture`, `/torneos`...). **No
+  agregues un `404.html`** en `public/`, porque desactiva ese comportamiento.
+- Todo lo que está en [`public/`](public/) se copia tal cual al sitio. Ahí está la política de
+  privacidad: queda en `/privacidad`.
+- En la web los torneos se guardan en el `localStorage` del navegador: son distintos de los
+  del celular. Para pasarlos de uno a otro, usa *Exportar / Importar respaldo*.
+
 ## Estructura del proyecto
 
 ```
 Sofa-cup/
 ├── src/
 │   ├── app/                         ← Pantallas (Expo Router: cada archivo es una ruta)
-│   │   ├── _layout.tsx              fuentes, splash, estado global, pantalla de carga
+│   │   ├── _layout.tsx              fuentes, splash, estado global, carga e inicio
 │   │   ├── resultados.tsx           modal "Resultados" (?modo=fixture | manual)
 │   │   ├── torneos.tsx              modal "Mis torneos" (cambiar, crear, eliminar)
 │   │   └── (tabs)/
@@ -211,7 +276,8 @@ Sofa-cup/
 │   │
 │   ├── components/
 │   │   ├── ui/                      piezas genéricas: Boton, Selector, CampoNumero, Tarjeta…
-│   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga
+│   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga,
+│   │   │                            Bienvenida (inicio), FondoBalones (fondo decorativo)
 │   │   ├── liga/                    tabla de posiciones (solo lectura), nuevo partido, historial
 │   │   ├── jugadores/               lista y tarjeta editable de cada jugador
 │   │   ├── fixture/                 controles, próximo partido, lista de fechas
@@ -220,9 +286,11 @@ Sofa-cup/
 │   └── theme/tema.ts                colores, fuentes y espaciados
 │
 ├── assets/images/                   íconos de la app (generados con el script)
+├── public/privacidad.html           política de privacidad (en la web: /privacidad)
 ├── scripts/generar-iconos.mjs       genera los íconos S-CUP como PNG
-├── app.json                         configuración de Expo (nombre, íconos, splash…)
-└── eas.json                         perfiles de compilación de EAS Build
+├── app.json                         configuración de Expo (nombre, identificador, íconos…)
+├── eas.json                         perfiles de compilación de EAS Build
+└── LICENSE                          derechos reservados + licencias de terceros
 ```
 
 ## Arquitectura
@@ -261,6 +329,8 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
 |------------------------------|-------------------------------------------------------------|
 | Colores o fuentes            | [`src/theme/tema.ts`](src/theme/tema.ts)                    |
 | Duración de la pantalla de carga | `TIEMPOS` en [`PantallaCarga.tsx`](src/components/comunes/PantallaCarga.tsx) |
+| Balones del fondo (diseño, posición, opacidad) | `BALONES` e `INTENSIDAD_FONDO` en [`FondoBalones.tsx`](src/components/comunes/FondoBalones.tsx) |
+| Textos de la pantalla de inicio | [`Bienvenida.tsx`](src/components/comunes/Bienvenida.tsx) |
 | Puntos por victoria/empate   | `aplicarPartido` en [`tabla.ts`](src/torneo/tabla.ts)       |
 | Criterios de desempate       | `ordenados` en [`tabla.ts`](src/torneo/tabla.ts)            |
 | Formatos de eliminatoria     | `FORMATOS` en [`eliminatoria.ts`](src/torneo/eliminatoria.ts) |
@@ -272,7 +342,7 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
 - Los datos se guardan **solo en el dispositivo**. Si desinstalas la app (o borras los datos del
   navegador) se pierden, así que exporta un respaldo de vez en cuando.
 - **Exportar respaldo**: crea un **archivo `.json`** con el torneo abierto
-  (ej. `sofa-cup-Champions-Viernes-2026-12-08.json`).
+  (ej. `sofa-cup-Copa-Psicola-2026-12-08.json`).
   - En el celular se abre el menú *Compartir*: guárdalo en Google Drive, Archivos/Descargas,
     o mándalo por WhatsApp o correo.
   - En web se descarga directo.
@@ -280,6 +350,11 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
   **torneo nuevo** (no borra el que tienes abierto). Así puedes pasar un torneo de un
   teléfono a otro.
 - Si el respaldo te llegó como texto, usa el enlace *"¿Tienes el respaldo como texto? Pégalo aquí"*.
+  Si el texto no sirve, el motivo aparece en rojo dentro del mismo cuadro.
+- La importación es tolerante: acepta el archivo tal cual, texto con basura alrededor (reenviado
+  por WhatsApp o correo), comillas "curvas" y respaldos con varios torneos.
+- Si un archivo no se puede leer, el aviso muestra el motivo real (y queda en la consola de
+  Expo como `[Importar respaldo]`).
 - **Vaciar torneo** borra los jugadores y partidos solo del torneo abierto; los demás no se tocan.
 - Los respaldos son compatibles con la versión HTML original de la tabla. Si la app encuentra
   datos de la versión anterior (de un solo torneo), los pasa solos a la nueva biblioteca
@@ -295,6 +370,7 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
 | `npx expo-doctor`       | Diagnostica problemas de configuración         |
 | `npx expo install --fix`| Corrige versiones incompatibles de librerías   |
 | `npm run iconos`        | Regenera los íconos de la app                  |
+| `npm run build:web`     | Genera la versión web en `dist/` (Cloudflare)  |
 
 ## Problemas conocidos
 
@@ -305,4 +381,6 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
 
 ## Licencia
 
-Distribuido bajo la licencia MIT. Ver [`LICENSE`](LICENSE).
+Software propietario: © 2026 cooper8k, todos los derechos reservados. Ver [`LICENSE`](LICENSE)
+(incluye las licencias de los componentes de terceros). Política de privacidad:
+[`public/privacidad.html`](public/privacidad.html) (en la web queda en `/privacidad`).

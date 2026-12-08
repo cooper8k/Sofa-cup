@@ -57,6 +57,63 @@ export function limpiarBiblioteca(d: Cualquiera): Biblioteca | null {
 export const esRespaldo = (d: unknown): boolean =>
   !!d && typeof d === 'object' && Array.isArray((d as Cualquiera).equipos);
 
+/**
+ * Cambia las comillas curvas (“ ”) por rectas (") SOLO donde JSON espera
+ * sus propias comillas: justo después de { [ , : o justo antes de : , } ].
+ * Así un nombre como Pedro “El Toro” conserva sus comillas.
+ */
+function repararComillas(texto: string): string {
+  const curvas = '[\\u201C\\u201D\\u201E\\u201F\\u2033]';
+  return texto
+    .replace(new RegExp(`([{\\[,:]\\s*)${curvas}`, 'g'), '$1"')
+    .replace(new RegExp(`${curvas}(\\s*[:,}\\]])`, 'g'), '"$1');
+}
+
+/** Resultado de leer un respaldo escrito o pegado por el usuario. */
+export type LecturaRespaldo =
+  | { ok: true; torneos: Torneo[] }
+  | { ok: false; motivo: 'vacio' | 'no-json' | 'no-respaldo' };
+
+/**
+ * Lee el texto de un respaldo de forma tolerante. Acepta:
+ *  - el archivo exportado tal cual;
+ *  - texto con basura alrededor (p. ej. reenviado por WhatsApp o correo,
+ *    o entre ```json ... ```): se toma desde la primera "{" hasta la última "}";
+ *  - el carácter invisible BOM que algunos editores agregan al inicio;
+ *  - comillas "curvas" (“ ” ‘ ’) que ponen algunos teclados y apps de notas;
+ *  - una biblioteca completa (varios torneos), además de un torneo suelto.
+ */
+export function leerRespaldo(texto: string): LecturaRespaldo {
+  const limpio = texto.replace(/^﻿/, '').trim();
+  if (!limpio) return { ok: false, motivo: 'vacio' };
+
+  // Candidatos a probar, de más fiel a más "reparado"
+  const desde = limpio.indexOf('{');
+  const hasta = limpio.lastIndexOf('}');
+  const recorte = desde >= 0 && hasta > desde ? limpio.slice(desde, hasta + 1) : limpio;
+  const candidatos = [limpio, recorte, repararComillas(recorte)];
+
+  let datos: Cualquiera = undefined;
+  for (const c of candidatos) {
+    try {
+      datos = JSON.parse(c);
+      break;
+    } catch {
+      // probar el siguiente
+    }
+  }
+  if (datos === undefined) return { ok: false, motivo: 'no-json' };
+
+  // Un torneo suelto (lo que genera "Exportar respaldo")
+  if (esRespaldo(datos)) return { ok: true, torneos: [limpiarTorneo(datos)] };
+
+  // Una biblioteca completa (varios torneos)
+  const biblioteca = limpiarBiblioteca(datos);
+  if (biblioteca) return { ok: true, torneos: biblioteca.torneos.map((g) => g.torneo) };
+
+  return { ok: false, motivo: 'no-respaldo' };
+}
+
 /** Convierte un objeto cualquiera en un `Torneo` válido. */
 export function limpiarTorneo(d: Cualquiera): Torneo {
   const texto = (v: unknown, max: number) => String(v ?? '').slice(0, max);

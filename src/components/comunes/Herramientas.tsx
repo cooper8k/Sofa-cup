@@ -51,8 +51,11 @@ export function Herramientas() {
     try {
       const contenido = await elegirArchivo();
       if (contenido !== null) importarJSON(contenido); // avisa si no es válido
-    } catch {
-      avisar('No se pudo leer ese archivo.');
+    } catch (error) {
+      // Se muestra el motivo real (y queda en la consola de Expo) para poder diagnosticarlo
+      const motivo = error instanceof Error ? error.message : String(error);
+      console.warn('[Importar respaldo] No se pudo leer el archivo:', error);
+      avisar(`No se pudo leer ese archivo: ${motivo}`);
     } finally {
       setOcupado(false);
     }

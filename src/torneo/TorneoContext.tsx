@@ -19,7 +19,7 @@ import { createContext, use, useCallback, useMemo, useRef, useState, type ReactN
 import { cargarBiblioteca, guardarBiblioteca } from './almacenamiento';
 import { crearLlave, propagar } from './eliminatoria';
 import { roundRobin } from './fixture';
-import { esRespaldo, limpiarTorneo, torneoVacio } from './limpiar';
+import { leerRespaldo, torneoVacio } from './limpiar';
 import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
 import type { Biblioteca, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
 import { gol, MAX_CLUB, MAX_NOMBRE, MAX_TITULO, mezclar, nuevoId } from './utilidades';
@@ -47,7 +47,8 @@ function useAcciones() {
   const avisar = useCallback((texto: string) => {
     setAviso(texto);
     clearTimeout(tAviso.current);
-    tAviso.current = setTimeout(() => setAviso(''), 2500);
+    // Más tiempo para mensajes largos (p. ej. errores): ~60 ms por letra, mínimo 2,5 s
+    tAviso.current = setTimeout(() => setAviso(''), Math.max(2500, texto.length * 60));
   }, []);
 
   // Partido del fixture elegido a mano para jugarlo antes de tiempo.
@@ -301,22 +302,35 @@ function useAcciones() {
   // ---------- Respaldo ----------
   const exportarJSON = () => JSON.stringify(actual.current, null, 2);
 
-  /** Importa un respaldo como un torneo NUEVO (no pisa el que está abierto). */
+  /**
+   * Importa un respaldo como torneo(s) NUEVO(s) (no pisa el que está abierto).
+   * La lectura es tolerante (ver `leerRespaldo`); si falla, el aviso dice por qué.
+   */
   const importarJSON = (texto: string): boolean => {
-    try {
-      const d = JSON.parse(texto);
-      if (!esRespaldo(d)) throw new Error('formato');
-      const t = limpiarTorneo(d);
-      const id = nuevoId();
-      const b = biblio.current;
-      publicar({ activo: id, torneos: [...b.torneos, { id, torneo: t, actualizado: Date.now() }] });
-      setElegido(null);
-      avisar(`Respaldo importado como "${t.titulo}" ✓`);
-      return true;
-    } catch {
-      avisar('Ese texto no es un respaldo válido.');
+    const lectura = leerRespaldo(texto);
+    if (!lectura.ok) {
+      avisar(
+        {
+          vacio: 'El respaldo está vacío.',
+          'no-json': 'Ese contenido no es un respaldo (no es un JSON válido).',
+          'no-respaldo': 'Ese JSON no es un respaldo de Sofa Cup (no tiene jugadores).',
+        }[lectura.motivo],
+      );
       return false;
     }
+
+    const ahora = Date.now();
+    const nuevos = lectura.torneos.map((torneo, i) => ({ id: nuevoId(), torneo, actualizado: ahora + i }));
+    const b = biblio.current;
+    // Se abre el último importado
+    publicar({ activo: nuevos[nuevos.length - 1].id, torneos: [...b.torneos, ...nuevos] });
+    setElegido(null);
+    avisar(
+      nuevos.length === 1
+        ? `Respaldo importado como "${nuevos[0].torneo.titulo}" ✓`
+        : `${nuevos.length} torneos importados ✓`,
+    );
+    return true;
   };
 
   /** Vacía el torneo abierto (jugadores, partidos, fixture y llaves). */

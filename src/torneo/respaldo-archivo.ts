@@ -12,6 +12,7 @@
  */
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
+import { readAsStringAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
@@ -49,5 +50,27 @@ export async function elegirArchivo(): Promise<string | null> {
   });
   if (resultado.canceled || !resultado.assets?.length) return null;
 
-  return new File(resultado.assets[0].uri).text();
+  return leerTexto(resultado.assets[0].uri);
+}
+
+/**
+ * Lee un archivo como texto probando dos caminos, porque según el teléfono
+ * y de dónde venga el archivo (Descargas, Drive, WhatsApp...) uno puede
+ * fallar:
+ *  1. La API nueva de expo-file-system (`File.text()`).
+ *  2. La API "legacy" (`readAsStringAsync`), más permisiva con rutas raras
+ *     (espacios, acentos, URIs `content://` de Android).
+ * Si ambos fallan, el error incluye el motivo real para poder mostrarlo.
+ */
+async function leerTexto(uri: string): Promise<string> {
+  try {
+    return await new File(uri).text();
+  } catch (errorNuevo) {
+    try {
+      return await readAsStringAsync(uri);
+    } catch (errorLegacy) {
+      const motivo = errorLegacy instanceof Error ? errorLegacy.message : String(errorNuevo);
+      throw new Error(motivo);
+    }
+  }
 }

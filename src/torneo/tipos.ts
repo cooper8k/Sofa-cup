@@ -90,7 +90,7 @@ export type TorneoGuardado = {
 };
 
 /**
- * Todo lo que guarda la app: varios torneos ("Champions Viernes",
+ * Todo lo que guarda la app: varios torneos ("Copa Psicola",
  * "Liga Fin de Semana"...) y cuál está abierto.
  */
 export type Biblioteca = {

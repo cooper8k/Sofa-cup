@@ -24,8 +24,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 
 import { Aviso } from '@/components/comunes/Aviso';
+import { Bienvenida } from '@/components/comunes/Bienvenida';
+import { FUENTES_BALONES } from '@/components/comunes/FondoBalones';
 import { PantallaCarga } from '@/components/comunes/PantallaCarga';
-import { TorneoProvider } from '@/torneo/TorneoContext';
+import { TorneoProvider, useTorneo } from '@/torneo/TorneoContext';
 import { colores } from '@/theme/tema';
 
 // El splash nativo (solo fondo oscuro) se queda hasta que carguen las fuentes
@@ -44,6 +46,12 @@ const temaNavegacion = {
   },
 };
 
+/** Pantalla de inicio (crear / continuar torneo), al abrir la app. */
+function Inicio({ enfocar }: { enfocar: boolean }) {
+  const { enInicio } = useTorneo();
+  return enInicio ? <Bienvenida enfocar={enfocar} /> : null;
+}
+
 export default function RootLayout() {
   const [cargadas, error] = useFonts({
     Saira_400Regular,
@@ -51,6 +59,8 @@ export default function RootLayout() {
     SairaCondensed_600SemiBold,
     SairaCondensed_700Bold,
     SairaCondensed_800ExtraBold,
+    // Íconos (Ionicons y los diseños de balón del fondo): listos desde el inicio
+    ...FUENTES_BALONES,
   });
 
   // Pantalla de carga S-CUP: visible hasta que termina su animación
@@ -73,6 +83,8 @@ export default function RootLayout() {
           <Stack.Screen name="resultados" options={{ presentation: 'modal' }} />
           <Stack.Screen name="torneos" options={{ presentation: 'modal' }} />
         </Stack>
+        {/* Al abrir: crear un torneo nuevo o continuar el último */}
+        <Inicio enfocar={!cargando} />
         {/* Mensajes cortos, por encima de todas las pantallas */}
         <Aviso />
         {/* Logo de entrada, encima de todo; se desmonta al terminar */}

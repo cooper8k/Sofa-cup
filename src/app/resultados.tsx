@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FondoBalones, INTENSIDAD_FONDO } from '@/components/comunes/FondoBalones';
 import { ListaJornadas } from '@/components/fixture/ListaJornadas';
 import { ListaPartidosManuales } from '@/components/liga/ListaPartidosManuales';
 import { TituloSeccion } from '@/components/ui/Tarjeta';
@@ -26,6 +27,7 @@ export default function ResultadosScreen() {
 
   return (
     <SafeAreaView style={estilos.raiz}>
+      <FondoBalones intensidad={INTENSIDAD_FONDO} />
       {/* Encabezado fijo con botón de cerrar */}
       <View style={estilos.encabezado}>
         <View style={{ flex: 1 }}>

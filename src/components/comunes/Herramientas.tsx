@@ -20,7 +20,7 @@ import { elegirArchivo, exportarArchivo } from '@/torneo/respaldo-archivo';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { colores, fuentes } from '@/theme/tema';
 
-/** "Champions Viernes" → "sofa-cup-Champions-Viernes-2026-12-08.json" */
+/** "Copa Psicola" → "sofa-cup-Copa-Psicola-2026-12-08.json" */
 function nombreDeArchivo(titulo: string): string {
   const limpio = (titulo || 'torneo').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '-');
   const fecha = new Date().toISOString().slice(0, 10);
@@ -33,6 +33,7 @@ export function Herramientas() {
   const [pegando, setPegando] = useState(false); // cuadro "pegar texto" abierto
   const [ocupado, setOcupado] = useState(false); // evita tocar dos veces
   const [texto, setTexto] = useState('');
+  const [errorPegado, setErrorPegado] = useState(''); // error visible dentro del Modal
 
   const exportar = async () => {
     setOcupado(true);
@@ -48,9 +49,9 @@ export function Herramientas() {
 
   const importarDesdeArchivo = async () => {
     setOcupado(true);
+    let contenido: string | null = null;
     try {
-      const contenido = await elegirArchivo();
-      if (contenido !== null) importarJSON(contenido); // avisa si no es válido
+      contenido = await elegirArchivo();
     } catch (error) {
       // Se muestra el motivo real (y queda en la consola de Expo) para poder diagnosticarlo
       const motivo = error instanceof Error ? error.message : String(error);
@@ -59,12 +60,23 @@ export function Herramientas() {
     } finally {
       setOcupado(false);
     }
+    // La importación va aparte: sus errores ya los avisa `importarJSON`
+    if (contenido !== null) importarJSON(contenido);
+  };
+
+  const cerrarPegado = () => {
+    setPegando(false);
+    setErrorPegado('');
   };
 
   const importarTexto = () => {
-    if (importarJSON(texto)) {
+    const error = importarJSON(texto);
+    if (error) {
+      // El aviso normal queda tapado por el Modal: se muestra aquí adentro
+      setErrorPegado(error);
+    } else {
       setTexto('');
-      setPegando(false);
+      cerrarPegado();
     }
   };
 
@@ -107,7 +119,7 @@ export function Herramientas() {
         visible={pegando}
         transparent
         animationType="fade"
-        onRequestClose={() => setPegando(false)}>
+        onRequestClose={cerrarPegado}>
         <View style={estilos.fondo}>
           <View style={estilos.hoja}>
             <Text style={estilos.titulo}>Pegar respaldo</Text>
@@ -116,7 +128,10 @@ export function Herramientas() {
             </Text>
             <TextInput
               value={texto}
-              onChangeText={setTexto}
+              onChangeText={(v) => {
+                setTexto(v);
+                setErrorPegado('');
+              }}
               multiline
               autoCorrect={false}
               autoCapitalize="none"
@@ -125,9 +140,14 @@ export function Herramientas() {
               accessibilityLabel="Texto del respaldo"
               style={estilos.area}
             />
+            {!!errorPegado && (
+              <Text style={estilos.error} accessibilityLiveRegion="polite">
+                {errorPegado}
+              </Text>
+            )}
             <View style={estilos.fila}>
               <Boton titulo="Importar" onPress={importarTexto} deshabilitado={!texto.trim()} />
-              <Boton titulo="Cancelar" variante="fantasma" onPress={() => setPegando(false)} />
+              <Boton titulo="Cancelar" variante="fantasma" onPress={cerrarPegado} />
             </View>
           </View>
         </View>
@@ -140,6 +160,7 @@ const estilos = StyleSheet.create({
   contenedor: { marginTop: 26 },
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   nota: { color: colores.apagado, fontFamily: fuentes.texto, fontSize: 14, marginTop: 10 },
+  error: { color: colores.magenta, fontFamily: fuentes.textoSemi, fontSize: 14 },
   enlace: { alignSelf: 'flex-start', paddingVertical: 8, marginTop: 4 },
   enlaceTexto: {
     color: colores.cian,

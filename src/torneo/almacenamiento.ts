@@ -19,8 +19,12 @@ import type { Biblioteca } from './tipos';
 const CLAVE_V1 = 'tablaPosiciones:v1';
 const CLAVE_V2 = 'sofaCup:biblioteca:v2';
 
-/** Lee la biblioteca guardada (o una nueva con un torneo vacío). */
-export function cargarBiblioteca(): { biblioteca: Biblioteca; error?: string } {
+/**
+ * Lee la biblioteca guardada (o una nueva con un torneo vacío).
+ * `primeraVez` es true si el dispositivo no tenía nada guardado: la app
+ * pide entonces el nombre del primer torneo (ver `Bienvenida`).
+ */
+export function cargarBiblioteca(): { biblioteca: Biblioteca; error?: string; primeraVez?: boolean } {
   try {
     const almacen = globalThis.localStorage;
 
@@ -43,7 +47,8 @@ export function cargarBiblioteca(): { biblioteca: Biblioteca; error?: string } {
       error: 'No se pudo leer lo guardado en este dispositivo.',
     };
   }
-  return { biblioteca: bibliotecaNueva() };
+  // Nada guardado todavía (o lo guardado no servía): la app recién se instala
+  return { biblioteca: bibliotecaNueva(), primeraVez: true };
 }
 
 /** Guarda la biblioteca. Devuelve false si falló (almacenamiento lleno o bloqueado). */

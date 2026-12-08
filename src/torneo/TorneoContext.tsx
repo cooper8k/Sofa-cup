@@ -124,6 +124,34 @@ function useAcciones() {
     avisar('Torneo eliminado ✓');
   };
 
+  // ---------- Pantalla de inicio ----------
+  /** true hasta que el usuario nombra su primer torneo (no hay nada guardado). */
+  const [primeraVez, setPrimeraVez] = useState(!!inicial.primeraVez);
+  /** La pantalla de inicio (crear / continuar) se muestra cada vez que se abre la app. */
+  const [enInicio, setEnInicio] = useState(true);
+
+  /**
+   * Crea un torneo desde la pantalla de inicio. La primera vez solo le pone
+   * nombre al torneo vacío inicial (así no queda uno de más); después crea
+   * uno nuevo y lo abre.
+   */
+  const empezar = (nombre: string): boolean => {
+    const titulo = nombre.trim().slice(0, MAX_TITULO);
+    if (!titulo) return avisar('Escribe un nombre para el torneo.'), false;
+    if (primeraVez) {
+      mutar((t) => (t.titulo = titulo));
+      setPrimeraVez(false);
+      avisar(`Torneo "${titulo}" creado ✓`);
+    } else {
+      crearTorneo(titulo);
+    }
+    setEnInicio(false);
+    return true;
+  };
+
+  /** Sigue con el último torneo abierto. */
+  const continuar = () => setEnInicio(false);
+
   // ---------- Encabezado ----------
   const cambiarTitulo = (titulo: string) => mutar((t) => (t.titulo = titulo.slice(0, MAX_TITULO)));
 
@@ -305,32 +333,43 @@ function useAcciones() {
   /**
    * Importa un respaldo como torneo(s) NUEVO(s) (no pisa el que está abierto).
    * La lectura es tolerante (ver `leerRespaldo`); si falla, el aviso dice por qué.
+   * Nunca lanza: devuelve null si importó, o el mensaje de error (para que
+   * una pantalla que tape el aviso, como un Modal, pueda mostrarlo).
    */
-  const importarJSON = (texto: string): boolean => {
-    const lectura = leerRespaldo(texto);
-    if (!lectura.ok) {
-      avisar(
-        {
+  const importarJSON = (texto: string): string | null => {
+    let error: string | null = null;
+    try {
+      const lectura = leerRespaldo(texto);
+      if (!lectura.ok) {
+        error = {
           vacio: 'El respaldo está vacío.',
           'no-json': 'Ese contenido no es un respaldo (no es un JSON válido).',
           'no-respaldo': 'Ese JSON no es un respaldo de Sofa Cup (no tiene jugadores).',
-        }[lectura.motivo],
-      );
-      return false;
+        }[lectura.motivo];
+      } else {
+        const ahora = Date.now();
+        const nuevos = lectura.torneos.map((torneo, i) => ({
+          id: nuevoId(),
+          torneo,
+          actualizado: ahora + i,
+        }));
+        const b = biblio.current;
+        // Se abre el último importado
+        publicar({ activo: nuevos[nuevos.length - 1].id, torneos: [...b.torneos, ...nuevos] });
+        setElegido(null);
+        avisar(
+          nuevos.length === 1
+            ? `Respaldo importado como "${nuevos[0].torneo.titulo}" ✓`
+            : `${nuevos.length} torneos importados ✓`,
+        );
+        return null;
+      }
+    } catch (e) {
+      console.warn('[Importar respaldo] Error al importar:', e);
+      error = `No se pudo importar: ${e instanceof Error ? e.message : String(e)}`;
     }
-
-    const ahora = Date.now();
-    const nuevos = lectura.torneos.map((torneo, i) => ({ id: nuevoId(), torneo, actualizado: ahora + i }));
-    const b = biblio.current;
-    // Se abre el último importado
-    publicar({ activo: nuevos[nuevos.length - 1].id, torneos: [...b.torneos, ...nuevos] });
-    setElegido(null);
-    avisar(
-      nuevos.length === 1
-        ? `Respaldo importado como "${nuevos[0].torneo.titulo}" ✓`
-        : `${nuevos.length} torneos importados ✓`,
-    );
-    return true;
+    avisar(error);
+    return error;
   };
 
   /** Vacía el torneo abierto (jugadores, partidos, fixture y llaves). */
@@ -358,6 +397,10 @@ function useAcciones() {
   return {
     torneo,
     torneos,
+    primeraVez,
+    enInicio,
+    empezar,
+    continuar,
     crearTorneo,
     abrirTorneo,
     eliminarTorneo,

@@ -6,6 +6,8 @@
  *      SOFA CUP         ← nombre completo, pequeño y espaciado
  *     [■■■■■■    ]      ← barra de carga
  *
+ * De fondo: dos resplandores de color y balones de fútbol tenues.
+ *
  * Secuencia de la animación:
  *  1. El logo aparece creciendo un poco y el subtítulo sube suavemente.
  *  2. La barra se llena.
@@ -27,6 +29,8 @@ import {
 } from 'react-native';
 
 import { colores, fuentes } from '@/theme/tema';
+
+import { FondoBalones } from './FondoBalones';
 
 /** Duraciones en milisegundos (ajústalas aquí si quieres más o menos espera). */
 const TIEMPOS = {
@@ -105,6 +109,9 @@ export function PantallaCarga({ alTerminar }: Props) {
       {/* Resplandores de fondo (imitan los degradados radiales del HTML) */}
       <View style={[estilos.brillo, estilos.brilloAzul]} />
       <View style={[estilos.brillo, estilos.brilloLima]} />
+
+      {/* Balones de fútbol tenues de fondo (decorativos, sobre los resplandores) */}
+      <FondoBalones />
 
       <Animated.View style={{ alignItems: 'center', opacity: logo }}>
         {/* Logo S-CUP */}

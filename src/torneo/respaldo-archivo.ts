@@ -54,23 +54,35 @@ export async function elegirArchivo(): Promise<string | null> {
 }
 
 /**
- * Lee un archivo como texto probando dos caminos, porque según el teléfono
- * y de dónde venga el archivo (Descargas, Drive, WhatsApp...) uno puede
- * fallar:
+ * Lee un archivo como texto probando varios caminos, porque según el
+ * teléfono y de dónde venga el archivo (Descargas, Drive, WhatsApp...) uno
+ * puede fallar:
  *  1. La API nueva de expo-file-system (`File.text()`).
  *  2. La API "legacy" (`readAsStringAsync`), más permisiva con rutas raras
  *     (espacios, acentos, URIs `content://` de Android).
- * Si ambos fallan, el error incluye el motivo real para poder mostrarlo.
+ *  3. `fetch(uri)`, que en React Native también lee archivos locales.
+ * Si todos fallan, el error junta los motivos reales para poder mostrarlos.
  */
 async function leerTexto(uri: string): Promise<string> {
-  try {
-    return await new File(uri).text();
-  } catch (errorNuevo) {
+  const lectores: [string, () => Promise<string>][] = [
+    ['File', () => new File(uri).text()],
+    ['legacy', () => readAsStringAsync(uri)],
+    [
+      'fetch',
+      async () => {
+        const r = await fetch(uri);
+        return r.text();
+      },
+    ],
+  ];
+  const motivos: string[] = [];
+  for (const [nombre, leer] of lectores) {
     try {
-      return await readAsStringAsync(uri);
-    } catch (errorLegacy) {
-      const motivo = errorLegacy instanceof Error ? errorLegacy.message : String(errorNuevo);
-      throw new Error(motivo);
+      return await leer();
+    } catch (error) {
+      motivos.push(`${nombre}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
+  console.warn('[Importar respaldo] No se pudo leer', uri, motivos);
+  throw new Error(motivos.join(' | '));
 }

@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { FondoBalones, INTENSIDAD_FONDO } from '@/components/comunes/FondoBalones';
 import { Boton } from '@/components/ui/Boton';
 import { Confirmacion } from '@/components/ui/Confirmacion';
 import { Subtitulo, TituloSeccion } from '@/components/ui/Tarjeta';
@@ -41,6 +42,7 @@ export default function TorneosScreen() {
 
   return (
     <SafeAreaView style={estilos.raiz}>
+      <FondoBalones intensidad={INTENSIDAD_FONDO} />
       {/* Encabezado con botón de cerrar */}
       <View style={estilos.encabezado}>
         <View style={{ flex: 1 }}>
@@ -57,7 +59,7 @@ export default function TorneosScreen() {
           <TextInput
             value={nombre}
             onChangeText={setNombre}
-            placeholder="Nombre (ej. Champions Viernes)"
+            placeholder="Nombre (ej. Copa Psicola)"
             placeholderTextColor={colores.apagado}
             maxLength={MAX_TITULO}
             returnKeyType="done"

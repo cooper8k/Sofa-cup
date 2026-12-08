@@ -48,6 +48,17 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "2ce38e4a-2be2-4a40-ad7a-df63cc3ef77e"
+      }
+    },
+    "owner": "angel88k"
   }
 }

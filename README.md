@@ -1,56 +1,283 @@
-# Welcome to your Expo app 👋
+<p align="center">
+  <img src="assets/images/icon.png" alt="Logo S-CUP" width="160" />
+</p>
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<h1 align="center">S-CUP · Sofa Cup</h1>
 
-## Get started
+<p align="center">
+  Organiza torneos de fútbol entre amigos —en el sillón, con el videojuego o en la cancha—:
+  tabla de posiciones, fixture todos contra todos y eliminatoria, sin internet y sin cuentas.
+</p>
 
-1. Install dependencies
+<p align="center">
+  <img alt="Expo SDK 58" src="https://img.shields.io/badge/Expo-SDK%2058-000?logo=expo" />
+  <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-61dafb?logo=react" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript" />
+  <img alt="Plataformas" src="https://img.shields.io/badge/plataformas-Android%20%7C%20iOS%20%7C%20Web-c6ff3d" />
+</p>
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## Índice
 
-   ```bash
-   npx expo start
-   ```
+- [¿Qué es?](#qué-es)
+- [Funciones](#funciones)
+- [Cómo se usa](#cómo-se-usa)
+- [Reglas de la tabla](#reglas-de-la-tabla)
+- [Instalación para desarrollo](#instalación-para-desarrollo)
+- [Generar la app (APK)](#generar-la-app-apk)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Arquitectura](#arquitectura)
+- [Personalización](#personalización)
+- [Datos y respaldos](#datos-y-respaldos)
+- [Comandos útiles](#comandos-útiles)
+- [Problemas conocidos](#problemas-conocidos)
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## ¿Qué es?
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+**Sofa Cup** es una app para llevar torneos caseros de fútbol. Agregas a los jugadores (y, si
+quieres, el club con el que juega cada uno), anotas los marcadores y la app calcula sola la
+tabla, arma el calendario y lleva las llaves de la eliminatoria hasta el campeón.
 
-## Get a fresh project
+Todo se guarda **en el propio dispositivo**: no necesita internet, no hay registro y no se
+envía ningún dato a ningún servidor.
 
-When you're ready, run:
+El diseño está inspirado en los menús de los videojuegos de fútbol: fondo azul noche, acentos
+lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
+
+## Funciones
+
+### 🏟️ Liga (tabla de posiciones)
+- Agrega jugadores o equipos con su club opcional (por ejemplo, "Juan — Real Madrid").
+- Tabla con **PJ, PG, PE, PP, GF, GC, DG y PTS**, ordenada automáticamente.
+- Colores de zona: **oro** para el líder, **cian** para los puestos 2 a 4 y **magenta** para el último.
+- Todas las celdas son editables, por si necesitas corregir algo a mano.
+- **Agregar partido**: eliges local y visita, escribes el marcador y se suma a la tabla.
+- Historial de partidos anotados a mano, con opción de **deshacer** cualquiera (se resta de la tabla).
+
+### 📅 Fixture (todos contra todos)
+- Genera el calendario completo con el **método del círculo**: en cada fecha todos juegan una vez.
+- Formato **solo ida** o **ida y vuelta** (con la localía invertida en la vuelta).
+- Con un número impar de jugadores, en cada fecha **uno descansa** y la app lo indica.
+- Opción de **empezar la tabla de cero** al generar el fixture.
+- Muestra siempre el **próximo partido** con un marcador grande para anotar el resultado.
+- Puedes **adelantar** cualquier partido (▶) o **deshacer** un resultado (×).
+- Barra de progreso y, al terminar, el anuncio del **campeón de la liga**.
+
+### 🏆 Eliminatoria (llaves)
+- Formatos: **final directa (2)**, **cuadrangular (4)**, **cuartos (8)** y **octavos (16)**.
+  Solo se ofrecen los que alcanzan con los jugadores que hay.
+- Cruces **según la tabla** (1° contra el último, siembra clásica) o por **sorteo**.
+- Si un cruce termina empatado aparece la **tanda de penales**.
+- Los ganadores **avanzan solos** a la siguiente ronda hasta coronar al **campeón**.
+- Si corriges un resultado, las rondas siguientes se recalculan.
+
+### 💾 Extras
+- **Pantalla de carga** animada con el logo S-CUP.
+- **Exportar e importar respaldos** en JSON.
+- La app recuerda en qué pestaña quedaste.
+- Pensada para el celular, pero funciona también en tablet y en el navegador.
+- Accesible: etiquetas para lectores de pantalla y respeto a la opción "Reducir movimiento".
+
+## Cómo se usa
+
+1. **Agrega a los jugadores** en la parte de arriba (nombre y club opcional) y toca **+ Agregar**.
+2. Elige cómo jugar:
+   - **Partidos sueltos**: en la pestaña *Liga*, usa "Agregar partido".
+   - **Torneo completo**: en *Fixture*, elige el formato y toca **Generar fixture**. La app te
+     dice quién juega; anota el marcador y toca **Guardar resultado**.
+3. Cuando quieras una fase final, ve a *Eliminatoria*, elige el formato y toca
+   **Generar llaves**. Entran los mejores de la tabla.
+4. Escribe los goles de cada cruce y la app hace avanzar a los ganadores.
+
+> 💡 El nombre del torneo (arriba, en grande) también se puede editar: tócalo y escribe.
+
+## Reglas de la tabla
+
+| Resultado | Puntos |
+|-----------|--------|
+| Victoria  | 3      |
+| Empate    | 1      |
+| Derrota   | 0      |
+
+**Orden de la tabla** (si hay empate se pasa al siguiente criterio):
+
+1. Puntos
+2. Diferencia de goles
+3. Goles a favor
+4. Orden alfabético
+
+## Instalación para desarrollo
+
+**Requisitos:** [Node.js](https://nodejs.org) 20 o superior y la app
+[Expo Go](https://expo.dev/go) en tu celular (o un emulador).
 
 ```bash
-npm run reset-project
+# 1. Clonar el repositorio
+git clone https://github.com/cooper8k/Sofa-cup.git
+cd Sofa-cup
+
+# 2. Instalar dependencias
+npm install
+
+# 3. Iniciar el servidor de desarrollo
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Luego:
 
-### Other setup steps
+- **Celular:** escanea el código QR con Expo Go (Android) o con la cámara (iOS).
+- **Navegador:** presiona `w` en la terminal.
+- **Emulador:** presiona `a` (Android) o `i` (iOS, solo en Mac).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+> Para agregar librerías usa siempre `npx expo install <paquete>` (no `npm install`), así se
+> instala la versión compatible con el SDK de Expo.
 
-## Learn more
+## Generar la app (APK)
 
-To learn more about developing your project with Expo, look at the following resources:
+La app se compila en la nube con **EAS Build** (gratis para Android, no hace falta Android Studio).
+El archivo [`eas.json`](eas.json) ya trae el perfil `preview` configurado para generar un APK
+instalable.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+# 1. Iniciar sesión con tu cuenta de Expo (créala gratis en https://expo.dev/signup)
+npx eas-cli@latest login
 
-## Join the community
+# 2. Generar el APK
+npx eas-cli@latest build --platform android --profile preview
+```
 
-Join our community of developers creating universal apps.
+La primera vez te pedirá:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- **Crear el proyecto en EAS** → sí.
+- **Nombre del paquete Android** (`android.package`), por ejemplo `com.tunombre.sofacup` → elígelo
+  bien, porque después no conviene cambiarlo.
+- **Generar un keystore** (la firma de la app) → sí; EAS lo guarda por ti.
+
+Al terminar (10 a 20 minutos) verás un **link y un QR**: ábrelo en el celular, descarga el `.apk`
+e instálalo (Android pedirá permiso para "instalar apps de origen desconocido").
+
+| Perfil       | Genera | Para qué                                |
+|--------------|--------|-----------------------------------------|
+| `preview`    | `.apk` | Instalar directo en celulares Android   |
+| `production` | `.aab` | Subir a Google Play                     |
+
+> **iPhone:** para instalarla en un iPhone real o publicarla en la App Store se necesita una
+> membresía de Apple Developer.
+
+## Estructura del proyecto
+
+```
+Sofa-cup/
+├── src/
+│   ├── app/                         ← Pantallas (Expo Router: cada archivo es una ruta)
+│   │   ├── _layout.tsx              fuentes, splash, estado global, pantalla de carga
+│   │   ├── resultados.tsx           modal "Resultados" (?modo=fixture | manual)
+│   │   └── (tabs)/
+│   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria
+│   │       ├── index.tsx            pestaña Liga
+│   │       ├── fixture.tsx          pestaña Fixture
+│   │       └── eliminatoria.tsx     pestaña Eliminatoria
+│   │
+│   ├── torneo/                      ← Lógica del torneo (TypeScript puro, sin interfaz)
+│   │   ├── tipos.ts                 forma de los datos (Torneo, Equipo, Partido…)
+│   │   ├── tabla.ts                 orden de la tabla, sumar y deshacer partidos
+│   │   ├── fixture.ts               round robin, próximo partido
+│   │   ├── eliminatoria.ts          llaves, ganador, penales, siembra
+│   │   ├── limpiar.ts               valida datos guardados e importados
+│   │   ├── almacenamiento.ts        guardar y cargar en el dispositivo
+│   │   ├── activar-almacenamiento*.ts  localStorage nativo (expo-sqlite) / web
+│   │   ├── utilidades.ts            ids, números, formatos
+│   │   └── TorneoContext.tsx        estado global + acciones (hook useTorneo)
+│   │
+│   ├── components/
+│   │   ├── ui/                      piezas genéricas: Boton, Selector, CampoNumero, Tarjeta…
+│   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga
+│   │   ├── liga/                    tabla de posiciones, nuevo partido, historial
+│   │   ├── fixture/                 controles, próximo partido, lista de fechas
+│   │   └── eliminatoria/            controles, llave, cruce, campeón
+│   │
+│   └── theme/tema.ts                colores, fuentes y espaciados
+│
+├── assets/images/                   íconos de la app (generados con el script)
+├── scripts/generar-iconos.mjs       genera los íconos S-CUP como PNG
+├── app.json                         configuración de Expo (nombre, íconos, splash…)
+└── eas.json                         perfiles de compilación de EAS Build
+```
+
+## Arquitectura
+
+```
+ Pantallas (src/app)  ──usan──▶  Componentes (src/components)
+                                        │
+                                        ▼  useTorneo()
+                          TorneoContext (estado + acciones)
+                                        │
+                     ┌──────────────────┼───────────────────┐
+                     ▼                  ▼                   ▼
+             Lógica pura         Validación         Almacenamiento
+        (tabla, fixture,        (limpiar.ts)       (localStorage /
+          eliminatoria)                              expo-sqlite)
+```
+
+- **Un solo estado**: todo el torneo es un objeto `Torneo` (ver
+  [`tipos.ts`](src/torneo/tipos.ts)) que vive en `TorneoContext`.
+- **Acciones centralizadas**: los componentes nunca modifican el estado directamente; llaman
+  acciones como `agregarEquipo`, `guardarResultadoFixture` o `editarCruce`.
+- **Guardado automático**: cada acción copia el estado, aplica el cambio, lo publica a React y
+  lo guarda en el dispositivo.
+- **Lógica separada de la interfaz**: `src/torneo/` no importa nada de React Native, así que se
+  puede probar o reutilizar por separado.
+- **Almacenamiento multiplataforma**: en iOS y Android `localStorage` lo provee
+  `expo-sqlite`; en web se usa el del navegador. Metro elige el archivo correcto
+  (`activar-almacenamiento.ts` o `.web.ts`).
+
+**Tecnologías:** Expo SDK 58 · React Native 0.88 · React 19 · Expo Router (pestañas + modal) ·
+TypeScript estricto · React Compiler · expo-sqlite · Google Fonts Saira.
+
+## Personalización
+
+| Quiero cambiar…              | Dónde                                                       |
+|------------------------------|-------------------------------------------------------------|
+| Colores o fuentes            | [`src/theme/tema.ts`](src/theme/tema.ts)                    |
+| Duración de la pantalla de carga | `TIEMPOS` en [`PantallaCarga.tsx`](src/components/comunes/PantallaCarga.tsx) |
+| Puntos por victoria/empate   | `aplicarPartido` en [`tabla.ts`](src/torneo/tabla.ts)       |
+| Criterios de desempate       | `ordenados` en [`tabla.ts`](src/torneo/tabla.ts)            |
+| Formatos de eliminatoria     | `FORMATOS` en [`eliminatoria.ts`](src/torneo/eliminatoria.ts) |
+| Ícono de la app              | edita `logo()` / `fondo()` en [`generar-iconos.mjs`](scripts/generar-iconos.mjs) y ejecuta `npm run iconos` |
+| Nombre visible de la app     | `"name"` en [`app.json`](app.json)                          |
+
+## Datos y respaldos
+
+- Los datos se guardan **solo en el dispositivo**. Si desinstalas la app (o borras los datos del
+  navegador) se pierden, así que exporta un respaldo de vez en cuando.
+- **Exportar respaldo**: en web descarga un archivo `.json`; en el celular abre el menú
+  *Compartir* con el respaldo como texto (guárdalo en Notas, WhatsApp, correo, etc.).
+- **Importar respaldo**: pega ese texto en el cuadro de importación. **Reemplaza** todo lo actual.
+- Los respaldos son compatibles con la versión HTML original de la tabla
+  (clave `tablaPosiciones:v1`).
+
+## Comandos útiles
+
+| Comando                 | Qué hace                                       |
+|-------------------------|------------------------------------------------|
+| `npx expo start`        | Inicia el servidor de desarrollo               |
+| `npx expo lint`         | Revisa el código con ESLint                    |
+| `npx tsc --noEmit`      | Revisa los tipos de TypeScript                 |
+| `npx expo-doctor`       | Diagnostica problemas de configuración         |
+| `npx expo install --fix`| Corrige versiones incompatibles de librerías   |
+| `npm run iconos`        | Regenera los íconos de la app                  |
+
+## Problemas conocidos
+
+- **En Expo Go se ve el ícono y el splash de Expo**, no los de S-CUP. Para verlos hay que
+  generar un build propio (ver [Generar la app](#generar-la-app-apk)).
+- **Exportar e importar** en el celular funciona con texto copiado y pegado, no con archivos.
+- En web la app funciona como página única (`"output": "single"` en `app.json`), sin
+  renderizado en el servidor.
+
+## Licencia
+
+Distribuido bajo la licencia MIT. Ver [`LICENSE`](LICENSE).

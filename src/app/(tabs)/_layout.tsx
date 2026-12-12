@@ -14,6 +14,7 @@ import { Text, type ColorValue } from 'react-native';
 import type { Vista } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useTema } from '@/theme/tema';
+import { useIdioma } from '@/idioma/idioma';
 
 /** Nombre de archivo de cada pestaña → valor de `vista` guardado. */
 const VISTA_DE_RUTA: Record<string, Vista> = {
@@ -59,6 +60,7 @@ function EtiquetaPestana({ color, children }: { color: ColorValue; children: str
 export default function TabsLayout() {
   const { tema, colores, forma } = useTema();
   const { torneo, cambiarVista } = useTorneo();
+  const { t: tx, idioma } = useIdioma();
   // Se lee una sola vez, antes de que el foco de "Liga" la sobrescriba
   const [vistaInicial] = useState(torneo.vista);
 
@@ -82,15 +84,15 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colores.apagado,
         tabBarStyle: { backgroundColor: colores.panel1, borderTopColor: colores.linea },
         tabBarLabel: ({ color, children }) => (
-          <EtiquetaPestana key={tema} color={color}>
+          <EtiquetaPestana key={`${tema}-${idioma}`} color={color}>
             {children}
           </EtiquetaPestana>
         ),
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Liga', tabBarIcon: icono('podium', 'podium-outline') }} />
-      <Tabs.Screen name="fixture" options={{ title: 'Fixture', tabBarIcon: icono('calendar', 'calendar-outline') }} />
-      <Tabs.Screen name="eliminatoria" options={{ title: 'Eliminatoria', tabBarIcon: icono('trophy', 'trophy-outline') }} />
-      <Tabs.Screen name="estadisticas" options={{ title: 'Estadísticas', tabBarIcon: icono('stats-chart', 'stats-chart-outline') }} />
+      <Tabs.Screen name="index" options={{ title: tx.pestanas.liga, tabBarIcon: icono('podium', 'podium-outline') }} />
+      <Tabs.Screen name="fixture" options={{ title: tx.pestanas.fixture, tabBarIcon: icono('calendar', 'calendar-outline') }} />
+      <Tabs.Screen name="eliminatoria" options={{ title: tx.pestanas.eliminatoria, tabBarIcon: icono('trophy', 'trophy-outline') }} />
+      <Tabs.Screen name="estadisticas" options={{ title: tx.pestanas.estadisticas, tabBarIcon: icono('stats-chart', 'stats-chart-outline') }} />
     </Tabs>
   );
 }

@@ -24,6 +24,7 @@ import { leerRespaldo, torneoVacio } from './limpiar';
 import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
 import type { Biblioteca, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
 import { gol, MAX_CLUB, MAX_NOMBRE, MAX_TITULO, mezclar, nuevoId } from './utilidades';
+import { textos } from '@/idioma/actual';
 
 /** Copia profunda: el estado es JSON puro, así que esto alcanza. */
 const copiar = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -64,7 +65,7 @@ function useAcciones() {
       actual.current = torneoActivo(b);
       setBiblioteca(b);
       if (!guardarBiblioteca(b)) {
-        avisar('No se pudo guardar (almacenamiento lleno o bloqueado). Exporta un respaldo.');
+        avisar(textos().avisos.noGuardo);
       }
     },
     [avisar],
@@ -89,7 +90,7 @@ function useAcciones() {
   // ---------- Biblioteca: varios torneos ----------
   /** Crea un torneo vacío y lo abre. */
   const crearTorneo = (nombre: string) => {
-    const titulo = nombre.trim().slice(0, MAX_TITULO) || 'Nuevo torneo';
+    const titulo = nombre.trim().slice(0, MAX_TITULO) || textos().avisos.nuevoTorneo;
     const id = nuevoId();
     const b = biblio.current;
     publicar({
@@ -97,7 +98,7 @@ function useAcciones() {
       torneos: [...b.torneos, { id, torneo: torneoVacio(titulo), actualizado: Date.now() }],
     });
     setElegido(null);
-    avisar(`Torneo "${titulo}" creado ✓`);
+    avisar(textos().avisos.creado(titulo));
   };
 
   /** Abre otro torneo guardado. */
@@ -114,13 +115,13 @@ function useAcciones() {
    */
   const renombrarTorneo = (id: string, nombre: string): boolean => {
     const titulo = nombre.trim().slice(0, MAX_TITULO);
-    if (!titulo) return avisar('Escribe un nombre para el torneo.'), false;
+    if (!titulo) return avisar(textos().avisos.escribeNombre), false;
     const b = biblio.current;
     publicar({
       ...b,
       torneos: b.torneos.map((g) => (g.id === id ? { ...g, torneo: { ...g.torneo, titulo } } : g)),
     });
-    avisar('Nombre actualizado ✓');
+    avisar(textos().avisos.nombreActualizado);
     return true;
   };
 
@@ -138,7 +139,7 @@ function useAcciones() {
       publicar({ activo, torneos: quedan });
     }
     setElegido(null);
-    avisar('Torneo eliminado ✓');
+    avisar(textos().avisos.torneoEliminado);
   };
 
   // ---------- Pantalla de inicio ----------
@@ -154,11 +155,11 @@ function useAcciones() {
    */
   const empezar = (nombre: string): boolean => {
     const titulo = nombre.trim().slice(0, MAX_TITULO);
-    if (!titulo) return avisar('Escribe un nombre para el torneo.'), false;
+    if (!titulo) return avisar(textos().avisos.escribeNombre), false;
     if (primeraVez) {
       mutar((t) => (t.titulo = titulo));
       setPrimeraVez(false);
-      avisar(`Torneo "${titulo}" creado ✓`);
+      avisar(textos().avisos.creado(titulo));
     } else {
       crearTorneo(titulo);
     }
@@ -184,7 +185,7 @@ function useAcciones() {
       (e) => e.nombre.toLowerCase() === nombre.toLowerCase(),
     );
     if (repetido) {
-      avisar('Ese equipo ya está en la tabla.');
+      avisar(textos().avisos.yaEsta);
       return false;
     }
     mutar((t) =>
@@ -203,11 +204,11 @@ function useAcciones() {
   const editarEquipo = (id: string, campo: 'nombre' | 'club', valorCrudo: string): boolean => {
     const valor = valorCrudo.trim();
     if (campo === 'nombre') {
-      if (!valor) return avisar('El nombre no puede quedar vacío.'), false;
+      if (!valor) return avisar(textos().avisos.nombreVacio), false;
       const repetido = actual.current.equipos.some(
         (e) => e.id !== id && e.nombre.toLowerCase() === valor.toLowerCase(),
       );
-      if (repetido) return avisar('Ya hay otro jugador con ese nombre.'), false;
+      if (repetido) return avisar(textos().avisos.repetido), false;
     }
     mutar((t) => {
       const e = t.equipos.find((x) => x.id === id);
@@ -215,7 +216,7 @@ function useAcciones() {
       if (campo === 'nombre') e.nombre = valor.slice(0, MAX_NOMBRE);
       else e.club = valor.slice(0, MAX_CLUB);
     });
-    avisar('Jugador actualizado ✓');
+    avisar(textos().avisos.jugadorActualizado);
     return true;
   };
 
@@ -226,14 +227,14 @@ function useAcciones() {
   const eliminarEquipo = (id: string) => {
     const nombre = actual.current.equipos.find((x) => x.id === id)?.nombre;
     mutar((t) => (t.equipos = t.equipos.filter((x) => x.id !== id)));
-    if (nombre) avisar(`${nombre} eliminado ✓`);
+    if (nombre) avisar(textos().avisos.eliminado(nombre));
   };
 
   // ---------- Partidos anotados a mano ----------
   const agregarPartido = (local: string, visita: string, gl: number, gv: number): boolean => {
-    if (!local || !visita) return avisar('Elige los dos equipos.'), false;
-    if (local === visita) return avisar('Un equipo no puede jugar contra sí mismo.'), false;
-    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar('Revisa el marcador.'), false;
+    if (!local || !visita) return avisar(textos().avisos.eligeDos), false;
+    if (local === visita) return avisar(textos().avisos.contraSiMismo), false;
+    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar(textos().avisos.revisaMarcador), false;
 
     const t0 = actual.current;
     const m: Partido = {
@@ -250,7 +251,7 @@ function useAcciones() {
       aplicarPartido(t, m, 1);
       t.partidos.push(m);
     });
-    avisar(`Sumado: ${m.nl} ${gl} - ${gv} ${m.nv} ✓`);
+    avisar(textos().avisos.sumado(`${m.nl} ${gl} - ${gv} ${m.nv}`));
     return true;
   };
 
@@ -259,7 +260,7 @@ function useAcciones() {
       const m = t.partidos.find((x) => x.id === partidoId);
       if (m) deshacerPartido(t, m);
     });
-    avisar('Partido deshecho ✓');
+    avisar(textos().avisos.partidoDeshecho);
   };
 
   // ---------- Fixture ----------
@@ -281,12 +282,12 @@ function useAcciones() {
       t.rey = null;
     });
     setElegido(null);
-    avisar('Fixture listo ✓');
+    avisar(textos().avisos.fixtureListo);
   };
 
   /** Anota el resultado de un partido del fixture y lo suma a la tabla. */
   const guardarResultadoFixture = (fixtureId: string, gl: number, gv: number): boolean => {
-    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar('Revisa el marcador.'), false;
+    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar(textos().avisos.revisaMarcador), false;
     const t0 = actual.current;
     const f = t0.fixture?.jornadas.flat().find((x) => x.id === fixtureId);
     if (!f || f.pid) return false;
@@ -320,7 +321,7 @@ function useAcciones() {
       if (m) deshacerPartido(t, m);
       else f.pid = '';
     });
-    avisar('Resultado deshecho ✓');
+    avisar(textos().avisos.resultadoDeshecho);
   };
 
   // ---------- El que gana sigue ----------
@@ -342,7 +343,7 @@ function useAcciones() {
       t.rey = crearRey(mezclar(t.equipos).map((e) => e.id));
     });
     setElegido(null);
-    avisar('¡A jugar! El que gana sigue ✓');
+    avisar(textos().avisos.aJugar);
   };
 
   /**
@@ -350,13 +351,13 @@ function useAcciones() {
    * Si empatan, `penL` / `penV` (penales) definen quién se queda.
    */
   const guardarResultadoRey = (gl: number, gv: number, penL?: number, penV?: number): boolean => {
-    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar('Revisa el marcador.'), false;
+    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar(textos().avisos.revisaMarcador), false;
     const empate = gl === gv;
     if (empate) {
       if (penL == null || penV == null || Number.isNaN(penL) || Number.isNaN(penV)) {
-        return avisar('Empataron: anota el resultado de los penales.'), false;
+        return avisar(textos().avisos.anotaPenales), false;
       }
-      if (penL === penV) return avisar('Los penales no pueden quedar empatados.'), false;
+      if (penL === penV) return avisar(textos().avisos.penalesEmpatados), false;
     }
     const t0 = actual.current;
     const [enCancha, retador] = colaActual(t0);
@@ -379,8 +380,8 @@ function useAcciones() {
       avanzarRey(t, m);
     });
     const sigue = ganaLocal(m) ? m.nl : m.nv;
-    const penales = empate ? ` (${penL}-${penV} pen.)` : '';
-    avisar(`${m.nl} ${gl} - ${gv} ${m.nv}${penales} · sigue ${sigue} ✓`);
+    const penales = empate ? textos().avisos.pen(penL!, penV!) : '';
+    avisar(textos().avisos.sigue(`${m.nl} ${gl} - ${gv} ${m.nv}${penales}`, sigue));
     return true;
   };
 
@@ -393,15 +394,15 @@ function useAcciones() {
       if (m) deshacerPartido(t, m);
       retrocederRey(t, pid);
     });
-    avisar('Último partido deshecho ✓');
+    avisar(textos().avisos.ultimoDeshecho);
   };
 
   // ---------- Eliminatoria ----------
   const generarLlave = (size: Llave['size'], modo: 'tabla' | 'azar') => {
     const nombres = ordenados(actual.current.equipos).map((e) => e.nombre);
-    if (nombres.length < size) return avisar('No hay equipos suficientes para ese formato.');
+    if (nombres.length < size) return avisar(textos().avisos.insuficientes);
     mutar((t) => (t.llave = crearLlave(nombres, size, modo)));
-    avisar('Llaves generadas ✓');
+    avisar(textos().avisos.llaves);
   };
 
   /** Escribe goles o penales en un cruce y recalcula quién avanza. */
@@ -433,9 +434,9 @@ function useAcciones() {
       const lectura = leerRespaldo(texto);
       if (!lectura.ok) {
         error = {
-          vacio: 'El respaldo está vacío.',
-          'no-json': 'Ese contenido no es un respaldo (no es un JSON válido).',
-          'no-respaldo': 'Ese JSON no es un respaldo de Sofa Cup (no tiene jugadores).',
+          vacio: textos().avisos.vacio,
+          'no-json': textos().avisos.noJson,
+          'no-respaldo': textos().avisos.noRespaldo,
         }[lectura.motivo];
       } else {
         const ahora = Date.now();
@@ -450,14 +451,14 @@ function useAcciones() {
         setElegido(null);
         avisar(
           nuevos.length === 1
-            ? `Respaldo importado como "${nuevos[0].torneo.titulo}" ✓`
-            : `${nuevos.length} torneos importados ✓`,
+            ? textos().avisos.importado(nuevos[0].torneo.titulo)
+            : textos().avisos.importados(nuevos.length),
         );
         return null;
       }
     } catch (e) {
       console.warn('[Importar respaldo] Error al importar:', e);
-      error = `No se pudo importar: ${e instanceof Error ? e.message : String(e)}`;
+      error = textos().avisos.noImporto(e instanceof Error ? e.message : String(e));
     }
     avisar(error);
     return error;

@@ -22,23 +22,18 @@ import type { Vista } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_CLUB, MAX_NOMBRE, MAX_TITULO } from '@/torneo/utilidades';
 import { useColores, useEstilos, useFuentes, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 /** Título grande de las secciones compactas. */
-const TITULOS: Record<Exclude<Vista, 'jug'>, string> = {
-  liga: 'Tabla de posiciones',
-  fix: 'Fixture y fechas',
-  copa: 'Llaves eliminatorias',
-  stats: 'Estadísticas',
-};
-
 export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const fuentes = useFuentes();
   const { torneo, cambiarTitulo } = useTorneo();
+  const tx = useTextos();
   const completa = seccion === 'jug';
   // Mayúsculas en el texto mismo (no con textTransform: en Android mide mal)
-  const textoTag = completa ? 'Jugadores' : torneo.titulo;
+  const textoTag = completa ? tx.cabecera.jugadores : torneo.titulo;
   const enMayusculas = fuentes.mayusculas === 'uppercase';
 
   return (
@@ -49,7 +44,7 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
           <Pressable
             onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
             accessibilityRole="button"
-            accessibilityLabel="Volver"
+            accessibilityLabel={tx.cabecera.volver}
             hitSlop={8}
             style={({ pressed }) => [estilos.volver, pressed && { borderColor: colores.cian }]}>
             <Ionicons name="chevron-back" size={20} color={colores.tinta} />
@@ -68,17 +63,17 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
             value={torneo.titulo}
             onChangeText={cambiarTitulo}
             maxLength={MAX_TITULO}
-            accessibilityLabel="Nombre del torneo"
+            accessibilityLabel={tx.cabecera.nombreTorneo}
             style={estilos.titulo}
           />
           <Text style={estilos.sub}>
-            Agrega a los jugadores con su club. Aquí puedes cambiar sus datos; la tabla se calcula sola con los partidos.
+            {tx.cabecera.ayudaJugadores}
           </Text>
           <FormularioJugador />
         </>
       ) : (
         <Text style={[estilos.titulo, estilos.tituloCompacto]} accessibilityRole="header">
-          {TITULOS[seccion]}
+          {tx.cabecera[seccion]}
         </Text>
       )}
 
@@ -96,6 +91,7 @@ function FormularioJugador() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { agregarEquipo } = useTorneo();
+  const tx = useTextos();
   const [nombre, setNombre] = useState('');
   const [club, setClub] = useState('');
 
@@ -111,28 +107,28 @@ function FormularioJugador() {
       <TextInput
         value={nombre}
         onChangeText={setNombre}
-        placeholder="Jugador o equipo"
+        placeholder={tx.cabecera.jugadorOEquipo}
         placeholderTextColor={colores.apagado}
         maxLength={MAX_NOMBRE}
         autoCorrect={false}
         returnKeyType="done"
         onSubmitEditing={agregar}
-        accessibilityLabel="Jugador o equipo"
+        accessibilityLabel={tx.cabecera.jugadorOEquipo}
         style={[estilos.campo, { flexGrow: 2 }]}
       />
       <TextInput
         value={club}
         onChangeText={setClub}
-        placeholder="Club (opcional)"
+        placeholder={tx.cabecera.clubOpcional}
         placeholderTextColor={colores.apagado}
         maxLength={MAX_CLUB}
         autoCorrect={false}
         returnKeyType="done"
         onSubmitEditing={agregar}
-        accessibilityLabel="Club con el que juega"
+        accessibilityLabel={tx.cabecera.clubEtiqueta}
         style={estilos.campo}
       />
-      <Boton titulo="+ Agregar" onPress={agregar} estilo={estilos.botonAgregar} />
+      <Boton titulo={tx.cabecera.agregar} onPress={agregar} estilo={estilos.botonAgregar} />
     </View>
   );
 }

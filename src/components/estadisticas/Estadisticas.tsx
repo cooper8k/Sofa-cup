@@ -19,26 +19,28 @@ import { CaraACara } from './CaraACara';
 import { FichaJugador } from './FichaJugador';
 import { Vacio } from './piezas';
 import { Ranking } from './Ranking';
+import { useTextos } from '@/idioma/idioma';
 
 type Vista = 'rank' | 'jug' | 'h2h';
 
 export function Estadisticas() {
   const estilos = useEstilos(crearEstilos);
   const { torneo } = useTorneo();
+  const tx = useTextos();
   const [vista, setVista] = useState<Vista>('rank');
   const partidos = useMemo(() => partidosStats(torneo), [torneo]);
   const equipos = torneo.equipos;
 
   if (equipos.length < 2) {
     return (
-      <Vacio texto="Agrega al menos 2 jugadores para ver estadísticas.">
-        <Boton titulo="Ir a Jugadores" variante="fantasma" onPress={() => router.push('/jugadores')} />
+      <Vacio texto={tx.stats.minimo}>
+        <Boton titulo={tx.stats.irJugadores} variante="fantasma" onPress={() => router.push('/jugadores')} />
       </Vacio>
     );
   }
   if (!partidos.length) {
     return (
-      <Vacio texto="Todavía no hay partidos registrados. Juega el fixture, suma partidos en la Liga o en la Eliminatoria y aquí aparecen las estadísticas." />
+      <Vacio texto={tx.stats.sinPartidos} />
     );
   }
 
@@ -49,9 +51,9 @@ export function Estadisticas() {
           valor={vista}
           alCambiar={setVista}
           opciones={[
-            { valor: 'rank', etiqueta: 'Ranking' },
-            { valor: 'jug', etiqueta: 'Jugador' },
-            { valor: 'h2h', etiqueta: 'Uno vs uno' },
+            { valor: 'rank', etiqueta: tx.stats.ranking },
+            { valor: 'jug', etiqueta: tx.stats.jugador },
+            { valor: 'h2h', etiqueta: tx.stats.unoVsUno },
           ]}
         />
       </View>
@@ -61,8 +63,7 @@ export function Estadisticas() {
       {vista === 'h2h' && <CaraACara equipos={equipos} partidos={partidos} />}
 
       <Text style={estilos.nota}>
-        Se cuentan {partidos.length} {partidos.length === 1 ? 'partido registrado' : 'partidos registrados'} (fixture, el
-        que gana sigue, anotados a mano y eliminatoria).
+        {tx.stats.seCuentan(partidos.length)}
       </Text>
     </View>
   );

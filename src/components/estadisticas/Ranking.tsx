@@ -10,24 +10,17 @@ import type { Equipo } from '@/torneo/tipos';
 import { alfa, useEstilos, type Colores, type Forma, type Fuentes } from '@/theme/tema';
 
 import { BarraPorcentaje, Kpi, UltimosResultados } from './piezas';
+import { useTextos } from '@/idioma/idioma';
 
 /** [texto, ancho, descripción para lectores de pantalla] */
-const COLUMNAS: [string, number, string][] = [
-  ['JUGADOR', 160, 'Jugador'],
-  ['PJ', 46, 'Partidos jugados'],
-  ['G-E-P', 76, 'Ganados, empatados y perdidos'],
-  ['% VICT.', 74, 'Porcentaje de victorias'],
-  ['GOLES/P', 72, 'Goles por partido'],
-  ['RECIBE/P', 76, 'Goles recibidos por partido'],
-  ['INVICTO', 74, 'Invicto actual: partidos seguidos sin perder'],
-  ['VALLA INV.', 84, 'Vallas invictas: partidos sin recibir goles'],
-  ['ÚLTIMOS 5', 146, 'Últimos cinco resultados'],
-];
+/** Ancho de cada columna; el rótulo y su descripción vienen del idioma (`stats.columnas`), en el mismo orden. */
+const ANCHOS = [160, 46, 76, 74, 72, 76, 84, 84, 146];
 
 type Fila = { e: Equipo; s: StatsJugador };
 
 export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: PartidoStats[] }) {
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   const filas = ranking(equipos, partidos);
 
   /** El mejor según `valor` (o el menor, si `menor`). */
@@ -41,36 +34,35 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
   const racha = conAlgo(mejor((s) => s.mejorRacha), (s) => s.mejorRacha);
   const invicta = conAlgo(mejor((s) => s.mejorInvicta), (s) => s.mejorInvicta);
   const valla = conAlgo(mejor((s) => s.cs), (s) => s.cs);
-  const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
   return (
     <View>
       <View style={estilos.kpis}>
         {goleador && (
-          <Kpi rotulo="Más goleador" nombre={goleador.e.nombre} detalle={`${decimal(goleador.s.gfp)} goles por partido`} />
+          <Kpi rotulo={tx.stats.goleador} nombre={goleador.e.nombre} detalle={tx.stats.golesPorPartido(decimal(goleador.s.gfp))} />
         )}
         {defensa && (
           <Kpi
-            rotulo="Mejor defensa"
+            rotulo={tx.stats.defensa}
             nombre={defensa.e.nombre}
-            detalle={`${decimal(defensa.s.gcp)} goles recibidos por partido`}
+            detalle={tx.stats.recibidosPorPartido(decimal(defensa.s.gcp))}
           />
         )}
         {racha && (
-          <Kpi rotulo="Mejor racha" nombre={racha.e.nombre} detalle={plural(racha.s.mejorRacha, 'victoria seguida', 'victorias seguidas')} />
+          <Kpi rotulo={tx.stats.mejorRacha} nombre={racha.e.nombre} detalle={tx.stats.victoriasSeguidas(racha.s.mejorRacha)} />
         )}
         {invicta && (
           <Kpi
-            rotulo="Mayor invicto"
+            rotulo={tx.stats.mayorInvicto}
             nombre={invicta.e.nombre}
-            detalle={plural(invicta.s.mejorInvicta, 'partido seguido sin perder', 'partidos seguidos sin perder')}
+            detalle={tx.stats.seguidosSinPerder(invicta.s.mejorInvicta)}
           />
         )}
         {valla && (
           <Kpi
-            rotulo="Más vallas invictas"
+            rotulo={tx.stats.masVallas}
             nombre={valla.e.nombre}
-            detalle={plural(valla.s.cs, 'partido sin recibir goles', 'partidos sin recibir goles')}
+            detalle={tx.stats.sinRecibir(valla.s.cs)}
           />
         )}
       </View>
@@ -79,11 +71,11 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
         <ScrollView horizontal showsHorizontalScrollIndicator>
           <View>
             <View style={estilos.cabecera}>
-              {COLUMNAS.map(([t, ancho, desc], i) => (
+              {tx.stats.columnas.map(([t, desc], i) => (
                 <Text
-                  key={t}
+                  key={i}
                   accessibilityLabel={desc}
-                  style={[estilos.th, { width: ancho }, i === 0 && estilos.izquierda]}>
+                  style={[estilos.th, { width: ANCHOS[i] }, i === 0 && estilos.izquierda]}>
                   {t}
                 </Text>
               ))}
@@ -91,7 +83,7 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
 
             {filas.map(({ e, s }, i) => (
               <View key={e.id} style={[estilos.fila, i % 2 === 1 && estilos.filaPar]}>
-                <View style={[estilos.celdaJugador, { width: COLUMNAS[0][1] }]}>
+                <View style={[estilos.celdaJugador, { width: ANCHOS[0] }]}>
                   <Text style={estilos.nombre} numberOfLines={1}>
                     {e.nombre}
                   </Text>
@@ -101,17 +93,17 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
                     </Text>
                   ) : null}
                 </View>
-                <Text style={[estilos.numero, { width: COLUMNAS[1][1] }]}>{s.pj}</Text>
-                <Text style={[estilos.numero, { width: COLUMNAS[2][1] }]}>{`${s.g}-${s.e}-${s.p}`}</Text>
-                <View style={[estilos.celda, { width: COLUMNAS[3][1] }]}>
+                <Text style={[estilos.numero, { width: ANCHOS[1] }]}>{s.pj}</Text>
+                <Text style={[estilos.numero, { width: ANCHOS[2] }]}>{`${s.g}-${s.e}-${s.p}`}</Text>
+                <View style={[estilos.celda, { width: ANCHOS[3] }]}>
                   <BarraPorcentaje valor={s.pv} />
                   <Text style={estilos.numero}>{porcentaje(s.pv)}</Text>
                 </View>
-                <Text style={[estilos.numero, { width: COLUMNAS[4][1] }]}>{decimal(s.gfp)}</Text>
-                <Text style={[estilos.numero, { width: COLUMNAS[5][1] }]}>{decimal(s.gcp)}</Text>
-                <Text style={[estilos.numero, { width: COLUMNAS[6][1] }]}>{s.rachaInvicta || '—'}</Text>
-                <Text style={[estilos.numero, { width: COLUMNAS[7][1] }]}>{s.cs}</Text>
-                <View style={[estilos.celda, { width: COLUMNAS[8][1] }]}>
+                <Text style={[estilos.numero, { width: ANCHOS[4] }]}>{decimal(s.gfp)}</Text>
+                <Text style={[estilos.numero, { width: ANCHOS[5] }]}>{decimal(s.gcp)}</Text>
+                <Text style={[estilos.numero, { width: ANCHOS[6] }]}>{s.rachaInvicta || '—'}</Text>
+                <Text style={[estilos.numero, { width: ANCHOS[7] }]}>{s.cs}</Text>
+                <View style={[estilos.celda, { width: ANCHOS[8] }]}>
                   <UltimosResultados res={s.res} />
                 </View>
               </View>

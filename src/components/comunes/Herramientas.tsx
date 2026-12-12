@@ -20,6 +20,7 @@ import { Tarjeta } from '@/components/ui/Tarjeta';
 import { elegirArchivo, exportarArchivo } from '@/torneo/respaldo-archivo';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 /** "Copa Psicola" → "sofa-cup-Copa-Psicola-2026-12-08.json" */
 function nombreDeArchivo(titulo: string): string {
@@ -32,6 +33,7 @@ export function Herramientas() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo, exportarJSON, importarJSON, borrarTodo, avisar } = useTorneo();
+  const tx = useTextos();
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
   const [pegando, setPegando] = useState(false); // cuadro "pegar texto" abierto
   const [ocupado, setOcupado] = useState(false); // evita tocar dos veces
@@ -42,9 +44,9 @@ export function Herramientas() {
     setOcupado(true);
     try {
       await exportarArchivo(exportarJSON(), nombreDeArchivo(torneo.titulo));
-      if (Platform.OS === 'web') avisar('Respaldo descargado ✓');
+      if (Platform.OS === 'web') avisar(tx.respaldo.descargado);
     } catch {
-      avisar('No se pudo crear el archivo de respaldo.');
+      avisar(tx.respaldo.noSeCreo);
     } finally {
       setOcupado(false);
     }
@@ -59,7 +61,7 @@ export function Herramientas() {
       // Se muestra el motivo real (y queda en la consola de Expo) para poder diagnosticarlo
       const motivo = error instanceof Error ? error.message : String(error);
       console.warn('[Importar respaldo] No se pudo leer el archivo:', error);
-      avisar(`No se pudo leer ese archivo: ${motivo}`);
+      avisar(tx.respaldo.noSeLeyo(motivo));
     } finally {
       setOcupado(false);
     }
@@ -85,44 +87,41 @@ export function Herramientas() {
 
   return (
     <View style={estilos.contenedor}>
-      <Tarjeta titulo="Exportar">
+      <Tarjeta titulo={tx.respaldo.exportar}>
         <Text style={estilos.texto}>
-          Crea un archivo .json con «{torneo.titulo}».{' '}
-          {Platform.OS === 'web'
-            ? 'Se descarga en tu equipo.'
-            : 'Puedes guardarlo en Drive, Descargas o enviarlo por WhatsApp.'}
+          {tx.respaldo.exportarTexto(torneo.titulo)}
+          {Platform.OS === 'web' ? tx.respaldo.web : tx.respaldo.movil}
         </Text>
-        <Boton titulo="Exportar respaldo" onPress={exportar} deshabilitado={ocupado} />
+        <Boton titulo={tx.respaldo.exportarBoton} onPress={exportar} deshabilitado={ocupado} />
       </Tarjeta>
 
-      <Tarjeta titulo="Importar">
+      <Tarjeta titulo={tx.respaldo.importar}>
         <Text style={estilos.texto}>
-          Elige un archivo de respaldo. Se agrega como un torneo nuevo; el abierto no se toca.
+          {tx.respaldo.importarTexto}
         </Text>
         <Boton
-          titulo="Importar respaldo"
+          titulo={tx.respaldo.importarBoton}
           variante="fantasma"
           onPress={importarDesdeArchivo}
           deshabilitado={ocupado}
         />
         {/* Alternativa: pegar el texto de un respaldo (p. ej. si llegó como mensaje) */}
         <Pressable onPress={() => setPegando(true)} accessibilityRole="button" style={estilos.enlace}>
-          <Text style={estilos.enlaceTexto}>¿Tienes el respaldo como texto? Pégalo aquí</Text>
+          <Text style={estilos.enlaceTexto}>{tx.respaldo.comoTexto}</Text>
         </Pressable>
       </Tarjeta>
 
-      <Tarjeta titulo="Vaciar torneo">
+      <Tarjeta titulo={tx.respaldo.vaciar}>
         <Text style={estilos.texto}>
-          Borra jugadores, partidos, fixture y eliminatoria de «{torneo.titulo}». Los demás torneos no se
-          tocan. No se puede deshacer.
+          {tx.respaldo.vaciarTexto(torneo.titulo)}
         </Text>
-        <Boton titulo="Vaciar torneo" variante="peligro" onPress={() => setConfirmarBorrado(true)} />
+        <Boton titulo={tx.respaldo.vaciar} variante="peligro" onPress={() => setConfirmarBorrado(true)} />
       </Tarjeta>
 
       <Confirmacion
         visible={confirmarBorrado}
-        mensaje={`¿Vaciar "${torneo.titulo}"? Se borran sus jugadores, partidos, fixture y eliminatoria. Los demás torneos no se tocan.`}
-        textoSi="Sí, vaciar"
+        mensaje={tx.respaldo.vaciarConfirmar(torneo.titulo)}
+        textoSi={tx.respaldo.siVaciar}
         alConfirmar={() => {
           borrarTodo();
           setConfirmarBorrado(false);
@@ -131,8 +130,7 @@ export function Herramientas() {
       />
 
       <Text style={estilos.nota}>
-        Todo se guarda solo en este dispositivo: exporta un respaldo de vez en cuando para no perder tus
-        torneos.
+        {tx.respaldo.nota}
       </Text>
 
       {/* Cuadro para pegar un respaldo en texto */}
@@ -143,9 +141,9 @@ export function Herramientas() {
         onRequestClose={cerrarPegado}>
         <View style={estilos.fondo}>
           <View style={estilos.hoja}>
-            <Text style={estilos.titulo}>Pegar respaldo</Text>
+            <Text style={estilos.titulo}>{tx.respaldo.pegar}</Text>
             <Text style={estilos.nota}>
-              Pega aquí el contenido del respaldo. Se agregará como un torneo nuevo.
+              {tx.respaldo.pegarNota}
             </Text>
             <TextInput
               value={texto}
@@ -158,7 +156,7 @@ export function Herramientas() {
               autoCapitalize="none"
               placeholder='{"titulo": "...", "equipos": [...]}'
               placeholderTextColor={colores.apagado}
-              accessibilityLabel="Texto del respaldo"
+              accessibilityLabel={tx.respaldo.textoEtiqueta}
               style={estilos.area}
             />
             {!!errorPegado && (
@@ -167,8 +165,8 @@ export function Herramientas() {
               </Text>
             )}
             <View style={estilos.fila}>
-              <Boton titulo="Importar" onPress={importarTexto} deshabilitado={!texto.trim()} />
-              <Boton titulo="Cancelar" variante="fantasma" onPress={cerrarPegado} />
+              <Boton titulo={tx.respaldo.importar} onPress={importarTexto} deshabilitado={!texto.trim()} />
+              <Boton titulo={tx.comun.cancelar} variante="fantasma" onPress={cerrarPegado} />
             </View>
           </View>
         </View>

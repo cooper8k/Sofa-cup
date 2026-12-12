@@ -15,12 +15,14 @@ import { ListaPartidosManuales } from '@/components/liga/ListaPartidosManuales';
 import { TituloSeccion } from '@/components/ui/Tarjeta';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export default function ResultadosScreen() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { modo } = useLocalSearchParams<{ modo?: string }>();
   const { torneo } = useTorneo();
+  const tx = useTextos();
   const esFixture = modo !== 'manual';
 
   const hayAlgo = esFixture ? !!torneo.fixture : torneo.partidos.some((m) => !m.fx);
@@ -33,9 +35,9 @@ export default function ResultadosScreen() {
       {/* Encabezado fijo con botón de cerrar */}
       <View style={estilos.encabezado}>
         <View style={{ flex: 1 }}>
-          <TituloSeccion texto={esFixture ? 'Resultados del fixture' : 'Resultados manuales'} />
+          <TituloSeccion texto={esFixture ? tx.resultados.fixture : tx.resultados.manuales} />
         </View>
-        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.cerrar}>
+        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel={tx.comun.cerrar} style={estilos.cerrar}>
           <Ionicons name="close" size={24} color={colores.tinta} />
         </Pressable>
       </View>
@@ -44,7 +46,7 @@ export default function ResultadosScreen() {
         {hayAlgo ? (
           esFixture ? <ListaJornadas /> : <ListaPartidosManuales />
         ) : (
-          <Text style={estilos.vacio}>Todavía no hay partidos jugados.</Text>
+          <Text style={estilos.vacio}>{tx.resultados.vacio}</Text>
         )}
       </ScrollView>
     </SafeAreaView>

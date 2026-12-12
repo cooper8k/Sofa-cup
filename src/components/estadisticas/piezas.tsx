@@ -10,8 +10,9 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { NOMBRE_RESULTADO, type Resultado } from '@/torneo/estadisticas';
+import { type Resultado } from '@/torneo/estadisticas';
 import { alfa, useEstilos, type Colores, type Forma, type Fuentes } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function Kpi({ rotulo, nombre, detalle }: { rotulo: string; nombre: string; detalle: string }) {
   const estilos = useEstilos(crearEstilos);
@@ -60,14 +61,15 @@ export function Datos({ filas }: { filas: [string, string][] }) {
 
 export function UltimosResultados({ res }: { res: Resultado[] }) {
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   const ultimos = res.slice(-5);
-  const etiqueta = ultimos.length ? ultimos.map((r) => NOMBRE_RESULTADO[r]).join(', ') : 'ninguno';
+  const etiqueta = ultimos.length ? ultimos.map((r) => tx.stats.resultado[r]).join(', ') : tx.stats.ninguno;
   if (!ultimos.length) return <Text style={estilos.detalle}>—</Text>;
   return (
-    <View style={estilos.forma} accessible accessibilityLabel={`Últimos resultados: ${etiqueta}`}>
+    <View style={estilos.forma} accessible accessibilityLabel={tx.stats.ultimos(etiqueta)}>
       {ultimos.map((r, i) => (
         <View key={i} style={[estilos.cuadro, estilos[`cuadro${r}`]]}>
-          <Text style={[estilos.cuadroTexto, estilos[`texto${r}`]]}>{r}</Text>
+          <Text style={[estilos.cuadroTexto, estilos[`texto${r}`]]}>{tx.stats.letra[r]}</Text>
         </View>
       ))}
     </View>

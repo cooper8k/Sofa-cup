@@ -10,6 +10,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { CampoGol } from '@/components/ui/CampoNumero';
 import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 type Props = {
   izquierda: ReactNode;
@@ -27,12 +28,13 @@ export function Marcador(p: Props) {
   const estilos = useEstilos(crearEstilos);
   const { width } = useWindowDimensions();
   const angosto = width < 600;
+  const tx = useTextos();
 
   const golL = (
     <CampoGol
       valor={p.golesLocal}
       onChange={p.alCambiarLocal}
-      etiqueta={`Goles de ${p.nombreLocal}`}
+      etiqueta={tx.comun.golesDe(p.nombreLocal)}
       onSubmit={p.alEnviar}
       compacto={angosto}
     />
@@ -41,7 +43,7 @@ export function Marcador(p: Props) {
     <CampoGol
       valor={p.golesVisita}
       onChange={p.alCambiarVisita}
-      etiqueta={`Goles de ${p.nombreVisita}`}
+      etiqueta={tx.comun.golesDe(p.nombreVisita)}
       onSubmit={p.alEnviar}
       compacto={angosto}
     />
@@ -58,7 +60,7 @@ export function Marcador(p: Props) {
         </View>
         <View style={estilos.separador}>
           <View style={estilos.rayita} />
-          <Text style={[estilos.vs, estilos.vsCompacto]}>VS</Text>
+          <Text style={[estilos.vs, estilos.vsCompacto]}>{tx.comun.vs}</Text>
           <View style={estilos.rayita} />
         </View>
         <View style={estilos.fila}>
@@ -74,7 +76,7 @@ export function Marcador(p: Props) {
     <View style={[estilos.caja, estilos.fila]}>
       <View style={estilos.lado}>{p.izquierda}</View>
       {golL}
-      <Text style={estilos.vs}>VS</Text>
+      <Text style={estilos.vs}>{tx.comun.vs}</Text>
       {golV}
       <View style={estilos.lado}>{p.derecha}</View>
     </View>

@@ -16,6 +16,7 @@ import type { Equipo } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_CLUB, MAX_NOMBRE } from '@/torneo/utilidades';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 type Props = {
   equipo: Equipo;
@@ -28,6 +29,7 @@ export function FilaJugador({ equipo: e, posicion, alPedirBorrado }: Props) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { editarEquipo } = useTorneo();
+  const tx = useTextos();
   const inicial = e.nombre.trim().charAt(0).toUpperCase() || '?';
 
   return (
@@ -42,7 +44,7 @@ export function FilaJugador({ equipo: e, posicion, alPedirBorrado }: Props) {
           <CampoTexto
             valor={e.nombre}
             max={MAX_NOMBRE}
-            etiqueta={`Nombre de ${e.nombre}`}
+            etiqueta={tx.jugadores.nombreDe(e.nombre)}
             alConfirmar={(v) => editarEquipo(e.id, 'nombre', v)}
             estilo={estilos.nombre}
           />
@@ -52,22 +54,22 @@ export function FilaJugador({ equipo: e, posicion, alPedirBorrado }: Props) {
           <CampoTexto
             valor={e.club}
             max={MAX_CLUB}
-            marcador="+ Agregar club"
-            etiqueta={`Club de ${e.nombre}`}
+            marcador={tx.jugadores.agregarClub}
+            etiqueta={tx.jugadores.clubDe(e.nombre)}
             alConfirmar={(v) => editarEquipo(e.id, 'club', v)}
             estilo={estilos.club}
           />
           <Ionicons name="shield-outline" size={14} color={colores.apagado} />
         </View>
         <Text style={estilos.resumen}>
-          {posicion}° lugar · {e.pts} pts · {e.pj} PJ · {e.pg}G {e.pe}E {e.pp}P
+          {tx.jugadores.resumen(posicion, e.pts, e.pj, e.pg, e.pe, e.pp)}
         </Text>
       </View>
 
       <Pressable
         onPress={alPedirBorrado}
         accessibilityRole="button"
-        accessibilityLabel={`Eliminar a ${e.nombre}`}
+        accessibilityLabel={tx.jugadores.eliminarA(e.nombre)}
         style={estilos.borrar}>
         {({ pressed }) => (
           <Ionicons name="trash-outline" size={20} color={pressed ? colores.magenta : colores.apagado} />

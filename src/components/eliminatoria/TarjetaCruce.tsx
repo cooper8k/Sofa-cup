@@ -10,6 +10,7 @@ import { ganador, necesitaPenales } from '@/torneo/eliminatoria';
 import type { Cruce } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 type Props = {
   cruce: Cruce;
@@ -22,6 +23,7 @@ export function TarjetaCruce({ cruce: m, ronda, indice, esFinal }: Props) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { editarCruce } = useTorneo();
+  const tx = useTextos();
   const gano = ganador(m);
   const listo = !!m.a && !!m.b; // ambos equipos definidos
 
@@ -34,12 +36,12 @@ export function TarjetaCruce({ cruce: m, ronda, indice, esFinal }: Props) {
         <Text
           style={[estilos.nombre, !nombre && estilos.porDefinir, esGanador && { color: colores.lima }]}
           numberOfLines={1}>
-          {nombre || 'Por definir'}
+          {nombre || tx.comun.porDefinir}
         </Text>
         <CampoNumero
           valor={m[lado === 'a' ? 'ga' : 'gb']}
           deshabilitado={!listo}
-          etiqueta={`Goles de ${nombre || 'por definir'}`}
+          etiqueta={nombre ? tx.comun.golesDe(nombre) : tx.copa.golesPorDefinir}
           alConfirmar={(t) => editarCruce(ronda, indice, lado === 'a' ? 'ga' : 'gb', t)}
           estilo={estilos.gol}
         />
@@ -55,18 +57,18 @@ export function TarjetaCruce({ cruce: m, ronda, indice, esFinal }: Props) {
 
       {necesitaPenales(m) && (
         <View style={estilos.penales}>
-          <Text style={estilos.penalesTexto}>Penales</Text>
+          <Text style={estilos.penalesTexto}>{tx.copa.penales}</Text>
           <View style={estilos.penalesCampos}>
             <CampoNumero
               valor={m.pa}
-              etiqueta={`Penales ${m.a}`}
+              etiqueta={tx.copa.penalesDe(m.a)}
               alConfirmar={(t) => editarCruce(ronda, indice, 'pa', t)}
               estilo={estilos.penal}
             />
             <Text style={estilos.penalesTexto}>-</Text>
             <CampoNumero
               valor={m.pb}
-              etiqueta={`Penales ${m.b}`}
+              etiqueta={tx.copa.penalesDe(m.b)}
               alConfirmar={(t) => editarCruce(ronda, indice, 'pb', t)}
               estilo={estilos.penal}
             />

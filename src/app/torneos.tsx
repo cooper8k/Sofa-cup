@@ -20,11 +20,13 @@ import { Subtitulo, TituloSeccion } from '@/components/ui/Tarjeta';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_TITULO } from '@/torneo/utilidades';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export default function TorneosScreen() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneos, crearTorneo, abrirTorneo, renombrarTorneo, eliminarTorneo } = useTorneo();
+  const tx = useTextos();
   const [nombre, setNombre] = useState('');
   const [porBorrar, setPorBorrar] = useState<string | null>(null);
   // Torneo cuyo nombre se está editando y el texto en curso
@@ -61,9 +63,9 @@ export default function TorneosScreen() {
       {/* Encabezado con botón de cerrar */}
       <View style={estilos.encabezado}>
         <View style={{ flex: 1 }}>
-          <TituloSeccion texto="Mis torneos" />
+          <TituloSeccion texto={tx.torneos.titulo} />
         </View>
-        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.cerrar}>
+        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel={tx.comun.cerrar} style={estilos.cerrar}>
           <Ionicons name="close" size={24} color={colores.tinta} />
         </Pressable>
       </View>
@@ -74,18 +76,18 @@ export default function TorneosScreen() {
           <TextInput
             value={nombre}
             onChangeText={setNombre}
-            placeholder="Nombre (ej. Copa Psicola)"
+            placeholder={tx.torneos.nombreEj}
             placeholderTextColor={colores.apagado}
             maxLength={MAX_TITULO}
             returnKeyType="done"
             onSubmitEditing={crear}
-            accessibilityLabel="Nombre del torneo nuevo"
+            accessibilityLabel={tx.bienvenida.etiqueta}
             style={estilos.campo}
           />
-          <Boton titulo="+ Nuevo torneo" onPress={crear} />
+          <Boton titulo={tx.torneos.nuevo} onPress={crear} />
         </View>
 
-        <Subtitulo texto={`Guardados (${torneos.length})`} />
+        <Subtitulo texto={tx.torneos.guardados(torneos.length)} />
 
         {torneos.map((t) => (
           <View key={t.id} style={[estilos.fila, t.activo && estilos.filaActiva]}>
@@ -100,13 +102,13 @@ export default function TorneosScreen() {
                   selectTextOnFocus
                   returnKeyType="done"
                   onSubmitEditing={guardarNombre}
-                  accessibilityLabel={`Nuevo nombre para ${t.titulo}`}
+                  accessibilityLabel={tx.torneos.nuevoNombre(t.titulo)}
                   style={estilos.campoNombre}
                 />
                 <Pressable
                   onPress={guardarNombre}
                   accessibilityRole="button"
-                  accessibilityLabel="Guardar nombre"
+                  accessibilityLabel={tx.torneos.guardarNombre}
                   style={estilos.accion}>
                   {({ pressed }) => (
                     <Ionicons name="checkmark" size={24} color={pressed ? colores.tinta : colores.lima} />
@@ -115,7 +117,7 @@ export default function TorneosScreen() {
                 <Pressable
                   onPress={() => setEditando(null)}
                   accessibilityRole="button"
-                  accessibilityLabel="Cancelar edición"
+                  accessibilityLabel={tx.torneos.cancelarEdicion}
                   style={estilos.accion}>
                   {({ pressed }) => (
                     <Ionicons name="close" size={22} color={pressed ? colores.tinta : colores.apagado} />
@@ -128,23 +130,22 @@ export default function TorneosScreen() {
                 <Pressable
                   onPress={() => abrir(t.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Abrir ${t.titulo}`}
+                  accessibilityLabel={tx.torneos.abrir(t.titulo)}
                   accessibilityState={{ selected: t.activo }}
                   style={({ pressed }) => [estilos.info, pressed && { opacity: 0.6 }]}>
                   <Text style={[estilos.titulo, t.activo && { color: colores.lima }]} numberOfLines={1}>
                     {t.titulo}
                   </Text>
                   <Text style={estilos.detalle}>
-                    {t.jugadores} {t.jugadores === 1 ? 'jugador' : 'jugadores'} · {t.partidos}{' '}
-                    {t.partidos === 1 ? 'partido' : 'partidos'}
-                    {t.activo ? ' · abierto' : ''}
+                    {tx.comun.jugadores(t.jugadores)} · {tx.comun.partidos(t.partidos)}
+                    {t.activo ? tx.torneos.abierto : ''}
                   </Text>
                 </Pressable>
 
                 <Pressable
                   onPress={() => empezarEdicion(t.id, t.titulo)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Cambiar nombre de ${t.titulo}`}
+                  accessibilityLabel={tx.torneos.renombrar(t.titulo)}
                   style={estilos.accion}>
                   {({ pressed }) => (
                     <Ionicons name="pencil" size={19} color={pressed ? colores.cian : colores.apagado} />
@@ -153,7 +154,7 @@ export default function TorneosScreen() {
                 <Pressable
                   onPress={() => setPorBorrar(t.id)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Eliminar ${t.titulo}`}
+                  accessibilityLabel={tx.torneos.eliminar(t.titulo)}
                   style={estilos.borrar}>
                   {({ pressed }) => (
                     <Ionicons name="trash-outline" size={20} color={pressed ? colores.magenta : colores.apagado} />
@@ -166,8 +167,8 @@ export default function TorneosScreen() {
 
         <Confirmacion
           visible={!!porBorrar}
-          mensaje={`¿Eliminar "${tituloPorBorrar}"? Se borran sus jugadores, partidos y llaves. No se puede deshacer.`}
-          textoSi="Sí, eliminar"
+          mensaje={tx.torneos.confirmar(tituloPorBorrar ?? '')}
+          textoSi={tx.torneos.siEliminar}
           alConfirmar={() => {
             if (porBorrar) eliminarTorneo(porBorrar);
             setPorBorrar(null);

@@ -5,7 +5,7 @@
  *     (en web no hace falta: ver `src/torneo/activar-almacenamiento.*`).
  *  2. Carga las fuentes (Saira para Clásico, Outfit para Día y Noche) y mantiene el splash nativo hasta que estén
  *     listas; luego muestra la pantalla de carga animada (logo S-CUP).
- *  3. Envuelve todo en <TemaProvider> (estilo Clásico / Día / Noche) y
+ *  3. Envuelve todo en <IdiomaProvider> (español / inglés), <TemaProvider> (estilo Clásico / Día / Noche) y
  *     <TorneoProvider> (estado compartido).
  *  4. Define la navegación: las pestañas `(tabs)`, la pantalla `jugadores`
  *     y las pantallas modales `resultados`, `torneos` y `respaldo`.
@@ -35,6 +35,7 @@ import { FUENTES_BALONES } from '@/components/comunes/FondoBalones';
 import { PantallaCarga } from '@/components/comunes/PantallaCarga';
 import { TorneoProvider, useTorneo } from '@/torneo/TorneoContext';
 import { TemaProvider, useTema } from '@/theme/tema';
+import { IdiomaProvider } from '@/idioma/idioma';
 
 // El splash nativo (solo fondo oscuro) se queda hasta que carguen las fuentes
 SplashScreen.preventAutoHideAsync();
@@ -72,9 +73,11 @@ export default function RootLayout() {
   if (!cargadas && !error) return null;
 
   return (
-    <TemaProvider>
-      <Navegacion cargando={cargando} terminarCarga={terminarCarga} />
-    </TemaProvider>
+    <IdiomaProvider>
+      <TemaProvider>
+        <Navegacion cargando={cargando} terminarCarga={terminarCarga} />
+      </TemaProvider>
+    </IdiomaProvider>
   );
 }
 

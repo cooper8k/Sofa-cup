@@ -7,6 +7,7 @@
 <p align="center">
   Organiza torneos de fútbol entre amigos —en el sillón, con el videojuego o en la cancha—:
   tabla de posiciones, fixture, "el que gana sigue", eliminatoria y estadísticas, sin internet y sin cuentas.
+  En español e inglés.
 </p>
 
 <p align="center">
@@ -14,6 +15,7 @@
   <img alt="React Native 0.88" src="https://img.shields.io/badge/React%20Native-0.88-61dafb?logo=react" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript" />
   <img alt="Plataformas" src="https://img.shields.io/badge/plataformas-Android%20%7C%20iOS%20%7C%20Web-c6ff3d" />
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-ES%20%7C%20EN-ff2e97" />
 </p>
 
 ---
@@ -52,6 +54,9 @@ Tiene **tres estilos visuales**, que se cambian desde el menú del engranaje:
 | **Clásico** | Menú de videojuego de fútbol: azul noche, lima eléctrico, cian y magenta, **Saira Condensed** en cursiva y esquinas "cortadas". |
 | **Noche**   | Letrero de neón: casi negro violáceo, rosado fluorescente y aqua, tipografía **Outfit** y esquinas redondeadas. |
 | **Día**     | El mismo neón en claro: fondo lila suave con colores más profundos para leer bien. |
+
+Está en **español e inglés**: por defecto usa el idioma del teléfono (o del navegador) y se
+puede cambiar a mano desde el mismo menú.
 
 ## Funciones
 
@@ -128,8 +133,13 @@ eliminatoria). Tiene tres vistas:
 - Cada torneo tiene sus propios jugadores, tabla, fixture y llaves.
 
 ### 💾 Extras
-- **Menú del engranaje** (abajo a la derecha): estilo visual (Clásico, Día o Noche), Respaldo,
-  Mis torneos y Jugadores. El estilo elegido se recuerda.
+- **Menú del engranaje** (abajo a la derecha): estilo visual (Clásico, Día o Noche), idioma,
+  Respaldo, Mis torneos y Jugadores. El estilo y el idioma elegidos se recuerdan.
+- **Dos idiomas: español e inglés.** *Auto* (por defecto) usa español si el dispositivo está en
+  español y, si no, inglés; también se puede fijar *Español* o *English*. Se traduce toda la
+  interfaz: textos, avisos, nombres de rondas, columnas de las tablas (PJ/PG/PE/PP → P/W/D/L)
+  y etiquetas para lectores de pantalla. Los decimales usan coma en español (1,5) y punto en
+  inglés (1.5). En Android 13+ e iOS el idioma de la app también se elige desde los ajustes del sistema.
 - **Pantalla de carga** animada con el logo S-CUP.
 - **Fondo con balones de fútbol** tenues (5 diseños distintos) en la carga y en toda la app;
   quedan fijos al hacer scroll.
@@ -320,11 +330,17 @@ Sofa-cup/
 │   │   ├── utilidades.ts            ids, números, formatos
 │   │   └── TorneoContext.tsx        estado global + acciones (hook useTorneo)
 │   │
+│   ├── idioma/                      ← Textos de la app
+│   │   ├── es.ts                    todos los textos en español (define las claves y el tipo Textos)
+│   │   ├── en.ts                    los mismos textos en inglés (TypeScript avisa si falta uno)
+│   │   ├── idioma.tsx               IdiomaProvider, useTextos(), useIdioma(): Auto / Español / English
+│   │   └── actual.ts                textos() del idioma activo, para la lógica (avisos, rondas…)
+│   │
 │   ├── components/
 │   │   ├── ui/                      piezas genéricas: Boton, Selector, CampoNumero, Tarjeta…
 │   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga,
 │   │   │                            Bienvenida (inicio), FondoBalones (fondo decorativo),
-│   │   │                            MenuFlotante (engranaje: estilo, respaldo, torneos, jugadores)
+│   │   │                            MenuFlotante (engranaje: estilo, idioma, respaldo, torneos, jugadores)
 │   │   ├── liga/                    tabla de posiciones (solo lectura), nuevo partido, historial
 │   │   ├── jugadores/               lista y tarjeta editable de cada jugador
 │   │   ├── fixture/                 controles, próximo partido, lista de fechas,
@@ -371,9 +387,15 @@ Sofa-cup/
 - **Almacenamiento multiplataforma**: en iOS y Android `localStorage` lo provee
   `expo-sqlite`; en web se usa el del navegador. Metro elige el archivo correcto
   (`activar-almacenamiento.ts` o `.web.ts`).
+- **Textos traducibles**: ningún componente tiene textos escritos a mano; los toma con
+  `const tx = useTextos()` (ej. `tx.liga.sumar`). Los textos con datos son funciones
+  (`tx.avisos.creado(titulo)`, `tx.comun.partidos(3)` → "3 partidos" / "3 matches"). El código que
+  no es un componente (avisos de `TorneoContext`, nombres de rondas, decimales) usa `textos()`
+  de `src/idioma/actual.ts`, que por defecto es español, así que las pruebas no dependen del teléfono.
+  Los datos guardados (tipos de partido, vistas) usan códigos internos que solo se traducen al mostrarse.
 
 **Tecnologías:** Expo SDK 58 · React Native 0.88 · React 19 · Expo Router (pestañas + modal) ·
-TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo-sharing · expo-document-picker ·
+TypeScript estricto · React Compiler · expo-localization · expo-sqlite · expo-file-system · expo-sharing · expo-document-picker ·
 Google Fonts Saira y Outfit · Jest (jest-expo) para las pruebas.
 
 ## Personalización
@@ -385,7 +407,8 @@ Google Fonts Saira y Outfit · Jest (jest-expo) para las pruebas.
 | Partidos por página del historial | `POR_PAGINA` en [`Historial.tsx`](src/components/estadisticas/Historial.tsx) |
 | Duración de la pantalla de carga | `TIEMPOS` en [`PantallaCarga.tsx`](src/components/comunes/PantallaCarga.tsx) |
 | Balones del fondo (diseño, posición, opacidad) | `BALONES` e `INTENSIDAD_FONDO` en [`FondoBalones.tsx`](src/components/comunes/FondoBalones.tsx) |
-| Textos de la pantalla de inicio | [`Bienvenida.tsx`](src/components/comunes/Bienvenida.tsx) |
+| Cualquier texto de la app (en los dos idiomas) | [`src/idioma/es.ts`](src/idioma/es.ts) y [`src/idioma/en.ts`](src/idioma/en.ts) |
+| Agregar otro idioma | crear `xx.ts` con el tipo `Textos` y sumarlo a `DICCIONARIOS` en [`idioma.tsx`](src/idioma/idioma.tsx) y a `supportedLocales` en `app.json` |
 | Puntos por victoria/empate/penales | `aplicarPartido` y `resultadoLocal` en [`tabla.ts`](src/torneo/tabla.ts) |
 | Criterios de desempate       | `ordenados` en [`tabla.ts`](src/torneo/tabla.ts)            |
 | Formatos de eliminatoria     | `FORMATOS` en [`eliminatoria.ts`](src/torneo/eliminatoria.ts) |
@@ -431,6 +454,10 @@ Google Fonts Saira y Outfit · Jest (jest-expo) para las pruebas.
 
 ## Problemas conocidos
 
+- **El idioma necesita un build nuevo**: `expo-localization` es un módulo nativo, así que las
+  versiones ya instaladas no lo reciben con `eas update`; hay que generar la app otra vez.
+- Los nombres guardados por el usuario (ej. un torneo llamado "Nuevo torneo") no se traducen al
+  cambiar de idioma: son datos, no textos de la interfaz.
 - **En Expo Go se ve el ícono y el splash de Expo**, no los de S-CUP. Para verlos hay que
   generar un build propio (ver [Generar la app](#generar-la-app-apk)).
 - En web la app funciona como página única (`"output": "single"` en `app.json`), sin

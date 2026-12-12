@@ -9,8 +9,9 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/ui/Boton';
-import { lado, NOMBRE_RESULTADO, type PartidoStats, type Resultado } from '@/torneo/estadisticas';
+import { lado, type PartidoStats, type Resultado } from '@/torneo/estadisticas';
 import { alfa, useEstilos, type Colores, type Forma, type Fuentes } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 /** Partidos que se muestran al inicio y que se agregan con cada "Ver más". */
 const POR_PAGINA = 10;
@@ -24,6 +25,7 @@ type Props = {
 
 export function Historial({ partidos, nombre, desde }: Props) {
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   const [visibles, setVisibles] = useState(POR_PAGINA);
 
   const recientes = [...partidos].reverse();
@@ -33,7 +35,7 @@ export function Historial({ partidos, nombre, desde }: Props) {
   return (
     <View>
       <Text style={estilos.seccion}>
-        Historial <Text style={estilos.cuenta}>({recientes.length})</Text>
+        {tx.stats.historial} <Text style={estilos.cuenta}>({recientes.length})</Text>
       </Text>
 
       {mostrados.map((m, i) => {
@@ -47,8 +49,8 @@ export function Historial({ partidos, nombre, desde }: Props) {
               <View
                 style={[estilos.cuadro, estilos[`cuadro${r}`]]}
                 accessible
-                accessibilityLabel={NOMBRE_RESULTADO[r]}>
-                <Text style={[estilos.cuadroTexto, estilos[`texto${r}`]]}>{r}</Text>
+                accessibilityLabel={tx.stats.resultado[r]}>
+                <Text style={[estilos.cuadroTexto, estilos[`texto${r}`]]}>{tx.stats.letra[r]}</Text>
               </View>
             )}
             <Text style={[estilos.equipo, estilos.derecha, m.res > 0 && estilos.gano]} numberOfLines={1}>
@@ -56,14 +58,14 @@ export function Historial({ partidos, nombre, desde }: Props) {
             </Text>
             <View style={estilos.resultado}>
               <Text style={estilos.resultadoTexto}>{`${m.ga} - ${m.gb}`}</Text>
-              {m.pen ? <Text style={estilos.penales}>{`(${m.pen} pen.)`}</Text> : null}
+              {m.pen ? <Text style={estilos.penales}>{tx.comun.penales(m.pen)}</Text> : null}
             </View>
             <Text style={[estilos.equipo, m.res < 0 && estilos.gano]} numberOfLines={1}>
               {nombre(m.b)}
             </Text>
             {/* Solo se marca de dónde viene si es eliminatoria o "el que gana sigue" */}
             {(m.tipo === 'Eliminatoria' || m.tipo === 'Gana sigue') && (
-              <Text style={estilos.tipo}>{m.tipo}</Text>
+              <Text style={estilos.tipo}>{tx.stats.tipo[m.tipo]}</Text>
             )}
           </View>
         );
@@ -71,7 +73,7 @@ export function Historial({ partidos, nombre, desde }: Props) {
 
       {faltan > 0 && (
         <Boton
-          titulo={`Ver más (${faltan} ${faltan === 1 ? 'partido' : 'partidos'})`}
+          titulo={tx.stats.verMas(faltan)}
           variante="fantasma"
           onPress={() => setVisibles((v) => v + POR_PAGINA)}
           estilo={estilos.verMas}

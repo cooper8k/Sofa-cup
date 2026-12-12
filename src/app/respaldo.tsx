@@ -15,11 +15,13 @@ import { Herramientas } from '@/components/comunes/Herramientas';
 import { TituloSeccion } from '@/components/ui/Tarjeta';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export default function RespaldoScreen() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo } = useTorneo();
+  const tx = useTextos();
   const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   return (
@@ -28,16 +30,17 @@ export default function RespaldoScreen() {
       {/* Encabezado con botón de cerrar */}
       <View style={estilos.encabezado}>
         <View style={{ flex: 1 }}>
-          <TituloSeccion texto="Respaldo" />
+          <TituloSeccion texto={tx.respaldo.titulo} />
         </View>
-        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel="Cerrar" style={estilos.cerrar}>
+        <Pressable onPress={cerrar} accessibilityRole="button" accessibilityLabel={tx.comun.cerrar} style={estilos.cerrar}>
           <Ionicons name="close" size={24} color={colores.tinta} />
         </Pressable>
       </View>
 
       <ScrollView contentContainerStyle={estilos.contenido} keyboardShouldPersistTaps="handled">
         <Text style={estilos.abierto} numberOfLines={1}>
-          Torneo abierto: <Text style={{ color: colores.lima }}>{torneo.titulo}</Text>
+          {tx.respaldo.abierto}
+          <Text style={{ color: colores.lima }}>{torneo.titulo}</Text>
         </Text>
         <Herramientas />
       </ScrollView>

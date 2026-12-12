@@ -11,6 +11,7 @@ import { Confirmacion } from '@/components/ui/Confirmacion';
 import { Opciones, Rotulo } from '@/components/ui/Opciones';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 type Modo = 'ida' | 'vuelta' | 'rey';
 
@@ -18,6 +19,7 @@ export function ControlesFixture() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo, generarFixture, iniciarRey } = useTorneo();
+  const tx = useTextos();
   // Arranca en el formato que se está jugando
   const [modo, setModo] = useState<Modo>(torneo.rey ? 'rey' : torneo.fixture?.vuelta ? 'vuelta' : 'ida');
   const [desdeCero, setDesdeCero] = useState(true);
@@ -36,28 +38,27 @@ export function ControlesFixture() {
     else setConfirmar(true);
   };
 
-  const queSeReemplaza = torneo.rey ? 'la partida de «el que gana sigue»' : 'el fixture';
+  const queSeReemplaza = torneo.rey ? tx.fixture.reemplazaRey : tx.fixture.reemplazaFixture;
 
   return (
     <View>
       <View style={estilos.caja}>
         <View>
-          <Rotulo texto="Formato" />
+          <Rotulo texto={tx.fixture.formato} />
           <Opciones
             valor={modo}
             alCambiar={setModo}
             opciones={[
-              { valor: 'ida', etiqueta: 'Solo ida' },
-              { valor: 'vuelta', etiqueta: 'Ida y vuelta' },
-              { valor: 'rey', etiqueta: 'El que gana sigue' },
+              { valor: 'ida', etiqueta: tx.fixture.soloIda },
+              { valor: 'vuelta', etiqueta: tx.fixture.idaVuelta },
+              { valor: 'rey', etiqueta: tx.fixture.rey },
             ]}
           />
         </View>
 
         {esRey && (
           <Text style={estilos.ayuda}>
-            El ganador se queda en cancha y el que pierde va al final de la fila. Si empatan, se definen por
-            penales en el mismo partido. Se juega sin fin: tú decides cuándo parar.
+            {tx.fixture.ayudaRey}
           </Text>
         )}
 
@@ -67,22 +68,22 @@ export function ControlesFixture() {
             onValueChange={setDesdeCero}
             trackColor={{ true: colores.lima, false: colores.linea }}
             thumbColor={colores.tinta}
-            accessibilityLabel="Empezar la tabla de cero"
+            accessibilityLabel={tx.fixture.deCero}
           />
-          <Text style={estilos.textoInterruptor}>Empezar la tabla de cero</Text>
+          <Text style={estilos.textoInterruptor}>{tx.fixture.deCero}</Text>
         </View>
 
-        <Boton titulo={esRey ? 'Empezar a jugar' : 'Generar fixture'} onPress={alTocar} deshabilitado={pocos} />
+        <Boton titulo={esRey ? tx.fixture.empezar : tx.fixture.generar} onPress={alTocar} deshabilitado={pocos} />
       </View>
 
       <Confirmacion
         visible={confirmar}
         mensaje={
           desdeCero
-            ? `Se reemplaza ${queSeReemplaza} y la tabla vuelve a 0 (se borran los partidos sumados). ¿Seguir?`
-            : `Se reemplaza ${queSeReemplaza}; la tabla y los partidos ya sumados se mantienen. ¿Seguir?`
+            ? tx.fixture.confirmarCero(queSeReemplaza)
+            : tx.fixture.confirmarMantener(queSeReemplaza)
         }
-        textoSi={esRey ? 'Sí, empezar' : 'Sí, generar'}
+        textoSi={esRey ? tx.fixture.siEmpezar : tx.fixture.siGenerar}
         alConfirmar={generar}
         alCancelar={() => setConfirmar(false)}
       />

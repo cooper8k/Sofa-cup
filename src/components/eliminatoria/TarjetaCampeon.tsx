@@ -6,10 +6,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function TarjetaCampeon({ nombre }: { nombre: string }) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   return (
     <View style={estilos.tarjeta}>
       {/* Trofeo vectorial dorado (más brillante cuando ya hay campeón) */}
@@ -25,10 +27,10 @@ export function TarjetaCampeon({ nombre }: { nombre: string }) {
       {nombre ? (
         <>
           <Text style={estilos.nombre}>{nombre}</Text>
-          <Text style={estilos.etiqueta}>Campeón</Text>
+          <Text style={estilos.etiqueta}>{tx.copa.campeon}</Text>
         </>
       ) : (
-        <Text style={estilos.etiqueta}>Por definir</Text>
+        <Text style={estilos.etiqueta}>{tx.comun.porDefinir}</Text>
       )}
     </View>
   );

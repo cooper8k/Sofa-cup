@@ -14,19 +14,21 @@ import { FORMATOS } from '@/torneo/eliminatoria';
 import type { Llave } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function ControlesLlave() {
   const estilos = useEstilos(crearEstilos);
   const { torneo, generarLlave } = useTorneo();
+  const tx = useTextos();
   const n = torneo.equipos.length;
-  const disponibles = FORMATOS.filter(([s]) => s <= n);
+  const disponibles = FORMATOS.filter((s) => s <= n);
 
   const [elegido, setElegido] = useState<Llave['size'] | null>(null);
   const [modo, setModo] = useState<'tabla' | 'azar'>('tabla');
   const [confirmar, setConfirmar] = useState(false);
 
   // Si el formato elegido ya no alcanza (se borraron equipos), usamos el mayor posible
-  const size = disponibles.some(([s]) => s === elegido) ? elegido : (disponibles[0]?.[0] ?? null);
+  const size = disponibles.some((s) => s === elegido) ? elegido : (disponibles[0] ?? null);
 
   const generar = () => {
     setConfirmar(false);
@@ -34,38 +36,38 @@ export function ControlesLlave() {
   };
 
   const info = !size
-    ? 'Necesitas al menos 2 equipos en la Liga para armar una eliminatoria.'
+    ? tx.copa.necesitas
     : n > size
-      ? `Entran los ${size} primeros de la tabla (hay ${n} equipos).`
-      : `Entran los ${size} equipos.`;
+      ? tx.copa.entranPrimeros(size, n)
+      : tx.copa.entranTodos(size);
 
   return (
     <View>
       <View style={estilos.caja}>
         <View>
-          <Rotulo texto="Formato" />
+          <Rotulo texto={tx.copa.formato} />
           <Selector
-            opciones={disponibles.map(([s, t]) => ({ valor: s, etiqueta: t }))}
+            opciones={disponibles.map((s) => ({ valor: s, etiqueta: tx.copa.formatos[s] }))}
             valor={size}
             alCambiar={setElegido}
-            marcador="Agrega al menos 2 equipos"
-            etiqueta="Formato"
+            marcador={tx.copa.minimo}
+            etiqueta={tx.copa.formato}
             deshabilitado={!size}
           />
         </View>
         <View>
-          <Rotulo texto="Cruces" />
+          <Rotulo texto={tx.copa.cruces} />
           <Opciones
             valor={modo}
             alCambiar={setModo}
             opciones={[
-              { valor: 'tabla', etiqueta: 'Según la tabla' },
-              { valor: 'azar', etiqueta: 'Sorteo' },
+              { valor: 'tabla', etiqueta: tx.copa.segunTabla },
+              { valor: 'azar', etiqueta: tx.copa.sorteo },
             ]}
           />
         </View>
         <Boton
-          titulo="Generar llaves"
+          titulo={tx.copa.generar}
           deshabilitado={!size}
           onPress={() => (torneo.llave ? setConfirmar(true) : generar())}
         />
@@ -73,8 +75,8 @@ export function ControlesLlave() {
 
       <Confirmacion
         visible={confirmar}
-        mensaje="Ya hay una eliminatoria. ¿Reemplazarla?"
-        textoSi="Sí, reemplazar"
+        mensaje={tx.copa.reemplazar}
+        textoSi={tx.copa.siReemplazar}
         alConfirmar={generar}
         alCancelar={() => setConfirmar(false)}
       />

@@ -11,6 +11,7 @@ import { formatoDG } from '@/torneo/utilidades';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { ANCHOS, colorPosicion } from './columnas';
+import { useTextos } from '@/idioma/idioma';
 
 /** Columnas numéricas en orden (DG y PTS van aparte, con otro estilo). */
 const NUMEROS: Campo[] = ['pj', 'pg', 'pe', 'pp', 'gf', 'gc'];
@@ -27,13 +28,14 @@ export function FilaEquipo({ equipo: e, posicion, total, par }: Props) {
   const estilos = useEstilos(crearEstilos);
   const color = colorPosicion(posicion, total, colores);
   const diferencia = dg(e);
+  const tx = useTextos();
 
   return (
     <View
       style={[estilos.fila, par && estilos.filaPar]}
       // Un lector de pantalla lee la fila completa de una vez
       accessible
-      accessibilityLabel={`${posicion}°, ${e.nombre}${e.club ? `, ${e.club}` : ''}: ${e.pts} puntos, ${e.pj} jugados, diferencia ${formatoDG(diferencia)}`}>
+      accessibilityLabel={tx.liga.fila(posicion, `${e.nombre}${e.club ? `, ${e.club}` : ''}`, e.pts, e.pj, formatoDG(diferencia))}>
       {/* Posición con franja de color de zona */}
       <View style={[estilos.pos, { borderLeftColor: color ?? 'transparent' }]}>
         <Text style={[estilos.posTexto, color ? { color } : null]}>{posicion}</Text>

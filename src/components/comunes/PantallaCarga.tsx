@@ -31,6 +31,7 @@ import {
 import { alfa, useColores, useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 import { FondoBalones } from './FondoBalones';
+import { useTextos } from '@/idioma/idioma';
 
 /** Duraciones en milisegundos (ajústalas aquí si quieres más o menos espera). */
 const TIEMPOS = {
@@ -48,6 +49,7 @@ type Props = {
 export function PantallaCarga({ alTerminar }: Props) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   // Tamaño del logo según el ancho de pantalla: como máximo 88, y nunca más
   // del ~20 % del ancho, para que "S-CUP" quepa en una línea en cualquier celular.
   const { width } = useWindowDimensions();
@@ -107,7 +109,7 @@ export function PantallaCarga({ alTerminar }: Props) {
     <Animated.View
       style={[StyleSheet.absoluteFill, estilos.fondo, { opacity: salida }]}
       accessibilityRole="progressbar"
-      accessibilityLabel="Cargando Sofa Cup">
+      accessibilityLabel={tx.carga}>
       {/* Resplandores de fondo (imitan los degradados radiales del HTML) */}
       <View style={[estilos.brillo, estilos.brilloAzul]} />
       <View style={[estilos.brillo, estilos.brilloLima]} />

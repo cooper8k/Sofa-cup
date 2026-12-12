@@ -19,10 +19,12 @@ import type { PartidoFixture } from '@/torneo/tipos';
 import { useTablaOrdenada, useTorneo } from '@/torneo/TorneoContext';
 import { leerMarcador } from '@/torneo/utilidades';
 import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function ProximoPartido() {
   const estilos = useEstilos(crearEstilos);
   const { torneo, elegido } = useTorneo();
+  const tx = useTextos();
   const tabla = useTablaOrdenada();
   const F = torneo.fixture;
   const n = torneo.equipos.length;
@@ -35,8 +37,8 @@ export function ProximoPartido() {
     return (
       <Text style={estilos.vacio}>
         {n < 2
-          ? 'Agrega al menos 2 jugadores para armar el fixture.'
-          : `Hay ${n} jugadores. Elige el formato y aprieta «Generar fixture»: se arma el calendario completo y te va diciendo quién juega. O elige «El que gana sigue»: el ganador se queda en cancha.`}
+          ? tx.fixture.pocos
+          : tx.fixture.explicacion(n)}
       </Text>
     );
   }
@@ -56,15 +58,16 @@ export function ProximoPartido() {
         <TarjetaPartido
           key={actual.m.id}
           partido={actual.m}
-          titulo={`${actual.elegido ? 'PARTIDO ELEGIDO' : 'PRÓXIMO PARTIDO'} · FECHA ${actual.j + 1}`}
-          pie={`${jugados} de ${todos.length} partidos jugados`}
+          titulo={`${actual.elegido ? tx.fixture.elegido : tx.fixture.proximo} · ${tx.fixture.fecha(actual.j + 1)}`}
+          pie={tx.fixture.jugadosDe(jugados, todos.length)}
         />
       ) : (
         <View style={estilos.terminado}>
-          <Text style={estilos.terminadoTitulo}>¡Fixture terminado!</Text>
+          <Text style={estilos.terminadoTitulo}>{tx.fixture.terminado}</Text>
           {tabla[0] && (
             <Text style={estilos.texto}>
-              Campeón de la liga: <Text style={estilos.campeon}>{tabla[0].nombre}</Text>
+              {tx.fixture.campeonLiga}
+              <Text style={estilos.campeon}>{tabla[0].nombre}</Text>
             </Text>
           )}
         </View>
@@ -82,13 +85,12 @@ export function ProximoPartido() {
 
       {nuevos.length > 0 && (
         <Text style={estilos.nota}>
-          {nuevos.map((e) => e.nombre).join(', ')} no {nuevos.length > 1 ? 'están' : 'está'} en el
-          fixture. Genera uno nuevo para incluir{nuevos.length > 1 ? 'los' : 'lo'}.
+          {tx.fixture.fueraDelFixture(nuevos.map((e) => e.nombre).join(', '), nuevos.length > 1)}
         </Text>
       )}
 
       <Boton
-        titulo={`Ver resultados del fixture (${jugados}/${todos.length})`}
+        titulo={tx.fixture.verResultados(jugados, todos.length)}
         variante="contorno"
         onPress={() => router.push({ pathname: '/resultados', params: { modo: 'fixture' } })}
         estilo={{ marginTop: 14 }}
@@ -109,6 +111,7 @@ function TarjetaPartido({
 }) {
   const estilos = useEstilos(crearEstilos);
   const { torneo, guardarResultadoFixture } = useTorneo();
+  const tx = useTextos();
   const [gl, setGl] = useState('0');
   const [gv, setGv] = useState('0');
   const local = buscarEquipo(torneo, partido.local);
@@ -123,8 +126,8 @@ function TarjetaPartido({
       </View>
 
       <Marcador
-        izquierda={<NombreJugador nombre={local?.nombre ?? '(eliminado)'} club={local?.club} />}
-        derecha={<NombreJugador nombre={visita?.nombre ?? '(eliminado)'} club={visita?.club} />}
+        izquierda={<NombreJugador nombre={local?.nombre ?? tx.comun.eliminado} club={local?.club} />}
+        derecha={<NombreJugador nombre={visita?.nombre ?? tx.comun.eliminado} club={visita?.club} />}
         golesLocal={gl}
         golesVisita={gv}
         alCambiarLocal={setGl}
@@ -136,7 +139,7 @@ function TarjetaPartido({
 
       <View style={estilos.acciones}>
         <Text style={estilos.nota}>{pie}</Text>
-        <Boton titulo="Guardar resultado" onPress={guardar} />
+        <Boton titulo={tx.fixture.guardar} onPress={guardar} />
       </View>
     </View>
   );

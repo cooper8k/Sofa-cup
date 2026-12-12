@@ -34,18 +34,18 @@ import { MAX_TITULO } from '@/torneo/utilidades';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { FondoBalones } from './FondoBalones';
+import { useTextos } from '@/idioma/idioma';
 
 type Props = {
   /** true cuando ya se puede abrir el teclado (terminó la pantalla de carga). */
   enfocar: boolean;
 };
 
-const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
-
 export function Bienvenida({ enfocar }: Props) {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneos, primeraVez, empezar, continuar } = useTorneo();
+  const tx = useTextos();
   const [nombre, setNombre] = useState('');
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -75,44 +75,44 @@ export function Bienvenida({ enfocar }: Props) {
           <ScrollView contentContainerStyle={estilos.centro} keyboardShouldPersistTaps="handled">
             <View style={estilos.hoja}>
               <Text style={estilos.saludo}>
-                {primeraVez ? 'Bienvenido a Sofa Cup' : 'Sofa Cup'}
+                {primeraVez ? tx.bienvenida.saludo : 'Sofa Cup'}
               </Text>
 
               {/* Crear torneo nuevo */}
               <Text style={estilos.titulo}>
-                {primeraVez ? '¿Cómo se llama tu torneo?' : 'Nuevo torneo'}
+                {primeraVez ? tx.bienvenida.pregunta : tx.bienvenida.nuevo}
               </Text>
               {primeraVez && (
                 <Text style={estilos.nota}>
-                  Después puedes cambiarlo y crear todos los torneos que quieras.
+                  {tx.bienvenida.nota}
                 </Text>
               )}
               <TextInput
                 ref={campo}
                 value={nombre}
                 onChangeText={setNombre}
-                placeholder="Ej. Copa Psicola"
+                placeholder={tx.bienvenida.ejemplo}
                 placeholderTextColor={colores.apagado}
                 maxLength={MAX_TITULO}
                 autoCapitalize="words"
                 returnKeyType="done"
                 onSubmitEditing={crear}
-                accessibilityLabel="Nombre del torneo nuevo"
+                accessibilityLabel={tx.bienvenida.etiqueta}
                 style={estilos.campo}
               />
-              <Boton titulo="Crear torneo" onPress={crear} deshabilitado={!nombre.trim()} />
+              <Boton titulo={tx.bienvenida.crear} onPress={crear} deshabilitado={!nombre.trim()} />
 
               {/* Continuar el último torneo abierto */}
               {!primeraVez && (
                 <>
                   <View style={estilos.separador}>
                     <View style={estilos.raya} />
-                    <Text style={estilos.o}>o</Text>
+                    <Text style={estilos.o}>{tx.bienvenida.o}</Text>
                     <View style={estilos.raya} />
                   </View>
-                  <Boton titulo="Continuar torneo" variante="contorno" onPress={elegirTorneo} />
+                  <Boton titulo={tx.bienvenida.continuar} variante="contorno" onPress={elegirTorneo} />
                   <Text style={estilos.detalle}>
-                    {plural(torneos.length, 'torneo guardado', 'torneos guardados')}
+                    {tx.bienvenida.guardados(torneos.length)}
                   </Text>
                 </>
               )}

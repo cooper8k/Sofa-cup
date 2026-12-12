@@ -10,16 +10,18 @@ import { useColores, useEstilos, type Colores, type Fuentes } from '@/theme/tema
 
 import { TarjetaCampeon } from './TarjetaCampeon';
 import { TarjetaCruce } from './TarjetaCruce';
+import { useTextos } from '@/idioma/idioma';
 
 export function LlaveEliminatoria() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo } = useTorneo();
+  const tx = useTextos();
   const { width } = useWindowDimensions();
   const L = torneo.llave;
 
   if (!L) {
-    return <Text style={estilos.vacio}>Elige el formato y aprieta «Generar llaves».</Text>;
+    return <Text style={estilos.vacio}>{tx.copa.vacio}</Text>;
   }
 
   // Ancho de cada columna: casi toda la pantalla en móvil, fija en pantallas grandes
@@ -50,7 +52,7 @@ export function LlaveEliminatoria() {
       })}
 
       <View style={[estilos.ronda, { width: anchoColumna }]}>
-        <Text style={[estilos.tituloRonda, { color: colores.oro }]}>Campeón</Text>
+        <Text style={[estilos.tituloRonda, { color: colores.oro }]}>{tx.copa.campeon}</Text>
         <View style={estilos.cruces}>
           <TarjetaCampeon nombre={campeon(L)} />
         </View>

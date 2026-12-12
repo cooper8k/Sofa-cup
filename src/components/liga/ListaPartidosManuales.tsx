@@ -10,17 +10,19 @@ import { Subtitulo } from '@/components/ui/Tarjeta';
 import { nombreDe } from '@/torneo/tabla';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function ListaPartidosManuales() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo, quitarPartido } = useTorneo();
+  const tx = useTextos();
   const sueltos = torneo.partidos.filter((m) => !m.fx);
   if (!sueltos.length) return null;
 
   return (
     <View>
-      <Subtitulo texto={`Partidos anotados a mano (${sueltos.length})`} />
+      <Subtitulo texto={tx.liga.anotados(sueltos.length)} />
       {[...sueltos].reverse().map((m) => {
         const nl = nombreDe(torneo, m.local, m.nl);
         const nv = nombreDe(torneo, m.visita, m.nv);
@@ -40,7 +42,7 @@ export function ListaPartidosManuales() {
             <BotonIcono
               icono="close"
               colorPresionado={colores.magenta}
-              etiqueta={`Deshacer ${nl} contra ${nv}`}
+              etiqueta={tx.liga.deshacer(nl, nv)}
               onPress={() => quitarPartido(m.id)}
             />
           </View>

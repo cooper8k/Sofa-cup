@@ -15,11 +15,12 @@ import { File, Paths } from 'expo-file-system';
 import { readAsStringAsync } from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+import { textos } from '@/idioma/actual';
 
 /** Escribe el respaldo en un archivo y abre "Compartir". */
 export async function exportarArchivo(json: string, nombreArchivo: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) {
-    throw new Error('Compartir no está disponible en este dispositivo.');
+    throw new Error(textos().respaldo.sinCompartir);
   }
 
   // Archivo temporal en la caché (el sistema puede limpiarlo; el usuario
@@ -32,7 +33,7 @@ export async function exportarArchivo(json: string, nombreArchivo: string): Prom
   await Sharing.shareAsync(archivo.uri, {
     mimeType: 'application/json', // Android
     UTI: 'public.json', // iOS
-    dialogTitle: 'Guardar o enviar respaldo',
+    dialogTitle: textos().respaldo.dialogo,
   });
 }
 

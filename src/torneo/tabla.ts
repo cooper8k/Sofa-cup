@@ -6,6 +6,7 @@
  * así React detecta el cambio.
  */
 import type { Campo, Equipo, Partido, Torneo } from './tipos';
+import { textos } from '@/idioma/actual';
 
 /** Columnas numéricas en el orden en que se muestran. */
 export const CAMPOS: Campo[] = ['pj', 'pg', 'pe', 'pp', 'gf', 'gc', 'pts'];
@@ -29,7 +30,7 @@ export const buscarEquipo = (t: Torneo, id: string) => t.equipos.find((e) => e.i
 
 /** Nombre actual del equipo, o el de respaldo si ya fue eliminado. */
 export function nombreDe(t: Torneo, id: string, respaldo?: string): string {
-  return buscarEquipo(t, id)?.nombre || respaldo || '(eliminado)';
+  return buscarEquipo(t, id)?.nombre || respaldo || textos().comun.eliminado;
 }
 
 /** Crea un equipo nuevo con todas las estadísticas en cero. */

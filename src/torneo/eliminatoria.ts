@@ -3,18 +3,14 @@
  */
 import type { Cruce, Llave } from './tipos';
 import { mezclar } from './utilidades';
+import { textos } from '@/idioma/actual';
 
-/** Formatos posibles: [cantidad de equipos, texto]. */
-export const FORMATOS: [Llave['size'], string][] = [
-  [16, 'Octavos de final (16)'],
-  [8, 'Cuartos de final (8)'],
-  [4, 'Cuadrangular (4)'],
-  [2, 'Final directa (2)'],
-];
+/** Formatos posibles (cantidad de equipos); el texto de cada uno está en `textos().copa.formatos`. */
+export const FORMATOS: Llave['size'][] = [16, 8, 4, 2];
 
 /** Nombre de la ronda según cuántos cruces tiene. */
 export const nombreRonda = (cruces: number) =>
-  ({ 8: 'Octavos', 4: 'Cuartos', 2: 'Semifinal', 1: 'Final' })[cruces] ?? `Ronda de ${cruces * 2}`;
+  textos().copa.rondas[cruces] ?? textos().copa.rondaDe(cruces * 2);
 
 const cruceVacio = (a = '', b = ''): Cruce => ({ a, b, ga: '', gb: '', pa: '', pb: '' });
 

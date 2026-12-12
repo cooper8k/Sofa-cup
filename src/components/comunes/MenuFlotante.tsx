@@ -3,6 +3,7 @@
  *
  * Un botón con engranaje; al tocarlo gira y despliega hacia arriba:
  *  - Estilo: Clásico · Día · Noche (cambia al instante; el menú sigue abierto),
+ *  - Idioma: Auto (el del teléfono) · Español · English,
  *  - las opciones "Respaldo", "Mis torneos" y "Jugadores".
  * Tocar fuera (el fondo oscurecido) o una opción lo cierra.
  */
@@ -13,6 +14,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 
 import { useTorneo } from '@/torneo/TorneoContext';
 import { ORDEN_TEMAS, TEMAS, useEstilos, useTema, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { NOMBRE_IDIOMA, ORDEN_IDIOMAS, useIdioma } from '@/idioma/idioma';
 
 type NombreIcono = ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +24,7 @@ export function MenuFlotante() {
   const { colores, tema, cambiarTema } = useTema();
   const estilos = useEstilos(crearEstilos);
   const { torneo, torneos } = useTorneo();
+  const { t: tx, preferencia, cambiarIdioma } = useIdioma();
   const [abierto, setAbierto] = useState(false);
   // 0 = cerrado, 1 = abierto (anima giro, fondo y opciones)
   const [progreso] = useState(() => new Animated.Value(0));
@@ -39,22 +42,22 @@ export function MenuFlotante() {
   const opciones: Opcion[] = [
     {
       icono: 'cloud-upload',
-      titulo: 'Respaldo',
-      detalle: 'Exportar · importar · vaciar',
+      titulo: tx.menu.respaldo,
+      detalle: tx.menu.respaldoDetalle,
       ruta: '/respaldo',
       color: colores.oro,
     },
     {
       icono: 'albums',
-      titulo: 'Mis torneos',
-      detalle: `${torneos.length} ${torneos.length === 1 ? 'guardado' : 'guardados'}`,
+      titulo: tx.menu.misTorneos,
+      detalle: tx.menu.guardados(torneos.length),
       ruta: '/torneos',
       color: colores.cian,
     },
     {
       icono: 'people',
-      titulo: 'Jugadores',
-      detalle: `${nJug} ${nJug === 1 ? 'jugador' : 'jugadores'}`,
+      titulo: tx.menu.jugadores,
+      detalle: tx.comun.jugadores(nJug),
       ruta: '/jugadores',
       color: colores.lima,
     },
@@ -76,7 +79,7 @@ export function MenuFlotante() {
         <Pressable
           style={StyleSheet.absoluteFill}
           onPress={() => setAbierto(false)}
-          accessibilityLabel="Cerrar menú"
+          accessibilityLabel={tx.menu.cerrar}
         />
       </Animated.View>
 
@@ -89,11 +92,11 @@ export function MenuFlotante() {
             {
               opacity: progreso,
               transform: [
-                { translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [20 * (opciones.length + 1), 0] }) },
+                { translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [20 * (opciones.length + 2), 0] }) },
               ],
             },
           ]}>
-          <Text style={estilos.rotulo}>Estilo</Text>
+          <Text style={estilos.rotulo}>{tx.menu.estilo}</Text>
           <View style={estilos.filaEstilos} accessibilityRole="radiogroup">
             {ORDEN_TEMAS.map((nombre) => {
               const t = TEMAS[nombre];
@@ -103,7 +106,7 @@ export function MenuFlotante() {
                   key={nombre}
                   onPress={() => cambiarTema(nombre)}
                   accessibilityRole="radio"
-                  accessibilityLabel={`Estilo ${t.nombre}`}
+                  accessibilityLabel={tx.menu.estiloDe(tx.temas[nombre])}
                   accessibilityState={{ checked: activo }}
                   accessibilityElementsHidden={!abierto}
                   importantForAccessibility={abierto ? 'auto' : 'no-hide-descendants'}
@@ -117,7 +120,38 @@ export function MenuFlotante() {
                     <View style={[estilos.punto, { backgroundColor: t.colores.lima }]} />
                     <View style={[estilos.punto, { backgroundColor: t.colores.cian }]} />
                   </View>
-                  <Text style={[estilos.chipTexto, activo && { color: colores.lima }]}>{t.nombre}</Text>
+                  <Text style={[estilos.chipTexto, activo && { color: colores.lima }]}>{tx.temas[nombre]}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {/* Idioma: Auto sigue al teléfono */}
+          <Text style={[estilos.rotulo, estilos.separado]}>{tx.menu.idioma}</Text>
+          <View style={estilos.filaEstilos} accessibilityRole="radiogroup">
+            {ORDEN_IDIOMAS.map((p) => {
+              const activo = p === preferencia;
+              const nombre = p === 'auto' ? tx.menu.auto : NOMBRE_IDIOMA[p];
+              return (
+                <Pressable
+                  key={p}
+                  onPress={() => cambiarIdioma(p)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={tx.menu.idiomaDe(nombre)}
+                  accessibilityState={{ checked: activo }}
+                  accessibilityElementsHidden={!abierto}
+                  importantForAccessibility={abierto ? 'auto' : 'no-hide-descendants'}
+                  style={({ pressed }) => [
+                    estilos.chip,
+                    estilos.chipIdioma,
+                    activo && { borderColor: colores.lima },
+                    pressed && { opacity: 0.7 },
+                  ]}>
+                  <Text
+                    style={[estilos.chipTexto, estilos.chipTextoIdioma, activo && { color: colores.lima }]}
+                    numberOfLines={1}>
+                    {nombre}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -162,7 +196,7 @@ export function MenuFlotante() {
         <Pressable
           onPress={() => setAbierto((a) => !a)}
           accessibilityRole="button"
-          accessibilityLabel={abierto ? 'Cerrar menú' : 'Abrir menú: jugadores, torneos y respaldo'}
+          accessibilityLabel={abierto ? tx.menu.cerrar : tx.menu.abrir}
           accessibilityState={{ expanded: abierto }}
           style={({ pressed }) => [estilos.boton, pressed && { opacity: 0.85 }]}>
           <Animated.View style={{ transform: [{ rotate: giro }] }}>
@@ -201,6 +235,9 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
     marginBottom: 6,
   },
   filaEstilos: { flexDirection: 'row', gap: 6 },
+  separado: { marginTop: 10 },
+  chipIdioma: { paddingVertical: 8 },
+  chipTextoIdioma: { fontSize: 13 },
   chip: {
     flex: 1,
     borderRadius: forma.suave(8),

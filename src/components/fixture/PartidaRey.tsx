@@ -18,12 +18,12 @@ import { buscarEquipo, nombreDe } from '@/torneo/tabla';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { leerMarcador } from '@/torneo/utilidades';
 import { alfa, useColores, useEstilos, type Colores, type Forma, type Fuentes } from '@/theme/tema';
-
-const victorias = (n: number) => `${n} ${n === 1 ? 'victoria seguida' : 'victorias seguidas'}`;
+import { useTextos } from '@/idioma/idioma';
 
 export function PartidaRey() {
   const estilos = useEstilos(crearEstilos);
   const { torneo, deshacerUltimoRey } = useTorneo();
+  const tx = useTextos();
   const R = torneo.rey!;
   const cola = colaActual(torneo);
   const [enCancha, retador, ...espera] = cola;
@@ -36,7 +36,7 @@ export function PartidaRey() {
   );
 
   if (!enCancha || !retador) {
-    return <Text style={estilos.vacio}>Hacen falta al menos 2 jugadores para jugar «el que gana sigue».</Text>;
+    return <Text style={estilos.vacio}>{tx.rey.pocos}</Text>;
   }
 
   return (
@@ -45,7 +45,7 @@ export function PartidaRey() {
       <TarjetaEnCancha key={jugados} enCancha={enCancha} retador={retador} numero={jugados + 1} racha={R.racha} />
 
       <View style={estilos.panel}>
-        <Text style={estilos.rotulo}>En la fila</Text>
+        <Text style={estilos.rotulo}>{tx.rey.enFila}</Text>
         {espera.length ? (
           <View style={estilos.fila}>
             {espera.map((id, i) => (
@@ -58,28 +58,28 @@ export function PartidaRey() {
             ))}
           </View>
         ) : (
-          <Text style={estilos.nota}>Nadie más espera: juegan siempre estos dos.</Text>
+          <Text style={estilos.nota}>{tx.rey.nadieEspera}</Text>
         )}
 
-        <Text style={[estilos.rotulo, estilos.separado]}>Récord</Text>
+        <Text style={[estilos.rotulo, estilos.separado]}>{tx.rey.record}</Text>
         <Text style={estilos.record}>
           {R.record ? (
             <>
-              <Text style={estilos.recordNombre}>{R.record.nombre}</Text> · {victorias(R.record.n)}
+              <Text style={estilos.recordNombre}>{R.record.nombre}</Text> · {tx.rey.victorias(R.record.n)}
             </>
           ) : (
-            'Todavía nadie gana un partido.'
+            tx.rey.sinRecord
           )}
         </Text>
       </View>
 
       {jugados > 0 && (
-        <Boton titulo="Deshacer último partido" variante="peligro" onPress={deshacerUltimoRey} estilo={estilos.deshacer} />
+        <Boton titulo={tx.rey.deshacer} variante="peligro" onPress={deshacerUltimoRey} estilo={estilos.deshacer} />
       )}
 
       {historial.length > 0 && (
         <>
-          <Subtitulo texto={`Partidos jugados · ${historial.length}`} />
+          <Subtitulo texto={tx.rey.jugados(historial.length)} />
           <Historial partidos={historial} nombre={nombre} />
         </>
       )}
@@ -102,6 +102,7 @@ function TarjetaEnCancha({
   const estilos = useEstilos(crearEstilos);
   const colores = useColores();
   const { torneo, guardarResultadoRey } = useTorneo();
+  const tx = useTextos();
   const [gl, setGl] = useState('0');
   const [gv, setGv] = useState('0');
   const [pl, setPl] = useState('');
@@ -131,7 +132,7 @@ function TarjetaEnCancha({
       selectTextOnFocus
       placeholder="-"
       placeholderTextColor={alfa(colores.oro, '88')}
-      accessibilityLabel={`Penales de ${de}`}
+      accessibilityLabel={tx.rey.penalesDe(de)}
       onSubmitEditing={guardar}
       style={estilos.penal}
     />
@@ -140,12 +141,12 @@ function TarjetaEnCancha({
   return (
     <View style={estilos.tarjeta}>
       <View style={estilos.etiqueta}>
-        <Text style={estilos.etiquetaTexto}>{`EL QUE GANA SIGUE · PARTIDO ${numero}`}</Text>
+        <Text style={estilos.etiquetaTexto}>{tx.rey.etiqueta(numero)}</Text>
       </View>
 
       <Marcador
-        izquierda={<NombreJugador nombre={local?.nombre ?? '(eliminado)'} club={local?.club} />}
-        derecha={<NombreJugador nombre={visita?.nombre ?? '(eliminado)'} club={visita?.club} />}
+        izquierda={<NombreJugador nombre={local?.nombre ?? tx.comun.eliminado} club={local?.club} />}
+        derecha={<NombreJugador nombre={visita?.nombre ?? tx.comun.eliminado} club={visita?.club} />}
         golesLocal={gl}
         golesVisita={gv}
         alCambiarLocal={setGl}
@@ -157,7 +158,7 @@ function TarjetaEnCancha({
 
       {empate && (
         <View style={estilos.penales}>
-          <Text style={estilos.penalesTexto}>Empate · se define por penales</Text>
+          <Text style={estilos.penalesTexto}>{tx.rey.empatePenales}</Text>
           <View style={estilos.penalesCampos}>
             <Text style={estilos.penalesNombre} numberOfLines={1}>
               {local?.nombre}
@@ -175,10 +176,10 @@ function TarjetaEnCancha({
       <View style={estilos.acciones}>
         <Text style={estilos.nota}>
           {racha > 0
-            ? `${local?.nombre} está en cancha con ${victorias(racha)}. Entra ${visita?.nombre}.`
-            : `${local?.nombre} defiende la cancha. Entra ${visita?.nombre}.`}
+            ? tx.rey.conRacha(local?.nombre ?? '', tx.rey.victorias(racha), visita?.nombre ?? '')
+            : tx.rey.defiende(local?.nombre ?? '', visita?.nombre ?? '')}
         </Text>
-        <Boton titulo="Guardar resultado" onPress={guardar} />
+        <Boton titulo={tx.fixture.guardar} onPress={guardar} />
       </View>
     </View>
   );

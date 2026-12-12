@@ -8,6 +8,7 @@
 import { FX_REY } from './rey';
 import { resultadoLocal } from './tabla';
 import type { Equipo, Torneo } from './tipos';
+import { textos } from '@/idioma/actual';
 
 export type Resultado = 'G' | 'E' | 'P';
 
@@ -206,14 +207,12 @@ export function caraACara(idA: string, idB: string, ms: PartidoStats[]) {
   return { entre, ganaA, ganaB, empates, golesA, golesB, mayor };
 }
 
-/** Número con hasta 2 decimales y coma: 1,5 · 2 · 0,33. */
+/** Número con hasta 2 decimales, con el separador del idioma: 1,5 · 2 · 0,33 (en inglés 1.5 · 2 · 0.33). */
 export function decimal(n: number): string {
-  return n.toFixed(2).replace('.', ',').replace(/,00$/, '').replace(/(,\d)0$/, '$1');
+  return n.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1').replace('.', textos().decimal);
 }
 
 /** Porcentaje entero: 0.666 → "67%". */
 export function porcentaje(n: number): string {
   return `${Math.round(n * 100)}%`;
 }
-
-export const NOMBRE_RESULTADO: Record<Resultado, string> = { G: 'victoria', E: 'empate', P: 'derrota' };

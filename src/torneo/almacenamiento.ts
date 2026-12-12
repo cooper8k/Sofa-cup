@@ -15,6 +15,7 @@
  */
 import { bibliotecaNueva, esRespaldo, limpiarBiblioteca, limpiarTorneo } from './limpiar';
 import type { Biblioteca } from './tipos';
+import { textos } from '@/idioma/actual';
 
 const CLAVE_V1 = 'tablaPosiciones:v1';
 const CLAVE_V2 = 'sofaCup:biblioteca:v2';
@@ -44,7 +45,7 @@ export function cargarBiblioteca(): { biblioteca: Biblioteca; error?: string; pr
   } catch {
     return {
       biblioteca: bibliotecaNueva(),
-      error: 'No se pudo leer lo guardado en este dispositivo.',
+      error: textos().avisos.noLeyo,
     };
   }
   // Nada guardado todavía (o lo guardado no servía): la app recién se instala

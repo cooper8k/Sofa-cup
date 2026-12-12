@@ -13,9 +13,11 @@ import { Tarjeta } from '@/components/ui/Tarjeta';
 import { nombreDe } from '@/torneo/tabla';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { leerMarcador } from '@/torneo/utilidades';
+import { useTextos } from '@/idioma/idioma';
 
 export function NuevoPartido() {
   const { torneo, agregarPartido } = useTorneo();
+  const tx = useTextos();
   const [local, setLocal] = useState<string | null>(null);
   const [visita, setVisita] = useState<string | null>(null);
   const [gl, setGl] = useState('0');
@@ -23,7 +25,7 @@ export function NuevoPartido() {
 
   // Equipos en orden alfabético para los selectores
   const opciones = [...torneo.equipos]
-    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, tx.orden))
     .map((e) => ({ valor: e.id, etiqueta: e.nombre }));
 
   // Si se eliminó un equipo elegido, el selector vuelve a vacío
@@ -43,29 +45,29 @@ export function NuevoPartido() {
   const manuales = torneo.partidos.filter((m) => !m.fx).length;
 
   return (
-    <Tarjeta titulo="Agregar partido" estilo={estilos.tarjeta}>
+    <Tarjeta titulo={tx.liga.agregarPartido} estilo={estilos.tarjeta}>
       <Marcador
         izquierda={
-          <Selector opciones={opciones} valor={localValido} alCambiar={setLocal} marcador="Local…" etiqueta="Equipo local" />
+          <Selector opciones={opciones} valor={localValido} alCambiar={setLocal} marcador={tx.liga.local} etiqueta={tx.liga.equipoLocal} />
         }
         derecha={
-          <Selector opciones={opciones} valor={visitaValida} alCambiar={setVisita} marcador="Visita…" etiqueta="Equipo visitante" />
+          <Selector opciones={opciones} valor={visitaValida} alCambiar={setVisita} marcador={tx.liga.visita} etiqueta={tx.liga.equipoVisita} />
         }
         golesLocal={gl}
         golesVisita={gv}
         alCambiarLocal={setGl}
         alCambiarVisita={setGv}
-        nombreLocal={localValido ? nombreDe(torneo, localValido) : 'local'}
-        nombreVisita={visitaValida ? nombreDe(torneo, visitaValida) : 'visita'}
+        nombreLocal={localValido ? nombreDe(torneo, localValido) : tx.liga.localMin}
+        nombreVisita={visitaValida ? nombreDe(torneo, visitaValida) : tx.liga.visitaMin}
       />
 
       <View style={estilos.pie}>
-        <Boton titulo="Sumar a la tabla" onPress={sumar} />
+        <Boton titulo={tx.liga.sumar} onPress={sumar} />
       </View>
 
       {manuales > 0 && (
         <Boton
-          titulo={`Ver resultados manuales (${manuales})`}
+          titulo={tx.liga.verManuales(manuales)}
           variante="contorno"
           onPress={() => router.push({ pathname: '/resultados', params: { modo: 'manual' } })}
           estilo={estilos.ver}

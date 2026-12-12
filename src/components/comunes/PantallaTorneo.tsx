@@ -17,10 +17,12 @@ import type { Vista } from '@/torneo/tipos';
 import { CabeceraTorneo } from './CabeceraTorneo';
 import { FondoBalones, INTENSIDAD_FONDO } from './FondoBalones';
 import { MenuFlotante } from './MenuFlotante';
+import { useIdioma } from '@/idioma/idioma';
 
 export function PantallaTorneo({ seccion, children }: { seccion: Vista; children: ReactNode }) {
   const estilos = useEstilos(crearEstilos);
   const { tema } = useTema();
+  const { idioma } = useIdioma();
   const enPestana = seccion !== 'jug';
   return (
     <View style={estilos.raiz}>
@@ -31,10 +33,10 @@ export function PantallaTorneo({ seccion, children }: { seccion: Vista; children
       <KeyboardAvoidingView
         style={estilos.capa}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        {/* Se vuelve a montar al cambiar de estilo: en Android los textos que
-            cambian de fuente conservan el ancho anterior y se cortan ("Li…") */}
+        {/* Se vuelve a montar al cambiar de estilo o idioma: en Android los textos que
+            cambian de fuente o de largo conservan el ancho anterior y se cortan ("Li…") */}
         <ScrollView
-          key={tema}
+          key={`${tema}-${idioma}`}
           contentContainerStyle={estilos.contenido}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag">

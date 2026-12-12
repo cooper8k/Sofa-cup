@@ -14,9 +14,11 @@ import { alfa, useEstilos, type Colores, type Forma, type Fuentes } from '@/them
 
 import { Historial } from './Historial';
 import { Datos, Vacio } from './piezas';
+import { useTextos } from '@/idioma/idioma';
 
 export function CaraACara({ equipos, partidos }: { equipos: Equipo[]; partidos: PartidoStats[] }) {
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   const [elegidoA, setA] = useState<string | null>(null);
   const [elegidoB, setB] = useState<string | null>(null);
 
@@ -27,11 +29,11 @@ export function CaraACara({ equipos, partidos }: { equipos: Equipo[]; partidos: 
       ? elegidoB!
       : equipos.find((e) => e.id !== idA)!.id;
 
-  const nombre = (id: string) => equipos.find((e) => e.id === id)?.nombre ?? '(eliminado)';
+  const nombre = (id: string) => equipos.find((e) => e.id === id)?.nombre ?? tx.comun.eliminado;
   const opciones = (excluir: string) =>
     equipos
       .filter((e) => e.id !== excluir)
-      .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+      .sort((a, b) => a.nombre.localeCompare(b.nombre, tx.orden))
       .map((e) => ({ valor: e.id, etiqueta: e.nombre }));
 
   const h = caraACara(idA, idB, partidos);
@@ -43,28 +45,28 @@ export function CaraACara({ equipos, partidos }: { equipos: Equipo[]; partidos: 
     <View>
       <View style={estilos.selectores}>
         <View style={estilos.selector}>
-          <Rotulo texto="Jugador 1" />
-          <Selector etiqueta="Jugador 1" marcador="Elige" opciones={opciones(idB)} valor={idA} alCambiar={setA} />
+          <Rotulo texto={tx.stats.jugadorN(1)} />
+          <Selector etiqueta={tx.stats.jugadorN(1)} marcador={tx.stats.elige} opciones={opciones(idB)} valor={idA} alCambiar={setA} />
         </View>
-        <Text style={estilos.vs}>VS</Text>
+        <Text style={estilos.vs}>{tx.comun.vs}</Text>
         <View style={estilos.selector}>
-          <Rotulo texto="Jugador 2" />
-          <Selector etiqueta="Jugador 2" marcador="Elige" opciones={opciones(idA)} valor={idB} alCambiar={setB} />
+          <Rotulo texto={tx.stats.jugadorN(2)} />
+          <Selector etiqueta={tx.stats.jugadorN(2)} marcador={tx.stats.elige} opciones={opciones(idA)} valor={idB} alCambiar={setB} />
         </View>
       </View>
 
       {n === 0 ? (
-        <Vacio texto={`${nA} y ${nB} todavía no se enfrentan.`} />
+        <Vacio texto={tx.stats.noSeEnfrentan(nA, nB)} />
       ) : (
         <View style={estilos.panel}>
-          <View style={estilos.marcador} accessible accessibilityLabel={`${nA} ${h.ganaA} victorias, ${h.empates} empates, ${nB} ${h.ganaB} victorias`}>
+          <View style={estilos.marcador} accessible accessibilityLabel={tx.stats.resumenH2H(nA, h.ganaA, h.empates, nB, h.ganaB)}>
             <View style={estilos.lado}>
               <Text style={[estilos.cifra, estilos.cifraA]}>{h.ganaA}</Text>
               <Text style={estilos.quien} numberOfLines={2}>{nA}</Text>
             </View>
             <View style={estilos.lado}>
               <Text style={[estilos.cifra, estilos.cifraEmpate]}>{h.empates}</Text>
-              <Text style={estilos.quien}>Empates</Text>
+              <Text style={estilos.quien}>{tx.stats.empates}</Text>
             </View>
             <View style={estilos.lado}>
               <Text style={[estilos.cifra, estilos.cifraB]}>{h.ganaB}</Text>
@@ -81,13 +83,13 @@ export function CaraACara({ equipos, partidos }: { equipos: Equipo[]; partidos: 
 
           <Datos
             filas={[
-              ['Partidos entre ellos', String(n)],
+              [tx.stats.entreEllos, String(n)],
               // Un jugador por línea: "J1: 3" / "J2: 2"
-              ['Goles', `${nA}: ${h.golesA}\n${nB}: ${h.golesB}`],
-              ['Promedio de goles por partido', `${nA}: ${decimal(h.golesA / n)}\n${nB}: ${decimal(h.golesB / n)}`],
-              ['Goles por partido (total)', decimal((h.golesA + h.golesB) / n)],
-              ['Mayor goleada', h.mayor ? `${nombre(h.mayor.ganador)} ${h.mayor.yo}-${h.mayor.el}` : 'Solo empates'],
-              ['Dominio', h.ganaA > h.ganaB ? `${nA} manda` : h.ganaB > h.ganaA ? `${nB} manda` : 'Parejos'],
+              [tx.stats.goles, `${nA}: ${h.golesA}\n${nB}: ${h.golesB}`],
+              [tx.stats.promedio, `${nA}: ${decimal(h.golesA / n)}\n${nB}: ${decimal(h.golesB / n)}`],
+              [tx.stats.golesTotal, decimal((h.golesA + h.golesB) / n)],
+              [tx.stats.mayorGoleada, h.mayor ? `${nombre(h.mayor.ganador)} ${h.mayor.yo}-${h.mayor.el}` : tx.stats.soloEmpates],
+              [tx.stats.dominio, h.ganaA > h.ganaB ? tx.stats.manda(nA) : h.ganaB > h.ganaA ? tx.stats.manda(nB) : tx.stats.parejos],
             ]}
           />
 

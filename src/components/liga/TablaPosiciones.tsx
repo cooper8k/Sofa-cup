@@ -12,24 +12,27 @@ import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '
 
 import { ANCHOS } from './columnas';
 import { FilaEquipo } from './FilaEquipo';
+import { useTextos } from '@/idioma/idioma';
 
 /** [texto, ancho, descripción para lectores de pantalla] */
-const COLUMNAS: [string, number, string][] = [
-  ['POS', ANCHOS.pos, 'Posición'],
-  ['EQUIPO', ANCHOS.equipo, 'Equipo'],
-  ['PJ', ANCHOS.num, 'Partidos jugados'],
-  ['PG', ANCHOS.num, 'Ganados'],
-  ['PE', ANCHOS.num, 'Empatados'],
-  ['PP', ANCHOS.num, 'Perdidos'],
-  ['GF', ANCHOS.num, 'Goles a favor'],
-  ['GC', ANCHOS.num, 'Goles en contra'],
-  ['DG', ANCHOS.dg, 'Diferencia de goles'],
-  ['PTS', ANCHOS.pts, 'Puntos'],
+/** Columnas: [clave del texto, ancho]. El rótulo y su descripción vienen del idioma. */
+const COLUMNAS: [string, number][] = [
+  ['pos', ANCHOS.pos],
+  ['equipo', ANCHOS.equipo],
+  ['pj', ANCHOS.num],
+  ['pg', ANCHOS.num],
+  ['pe', ANCHOS.num],
+  ['pp', ANCHOS.num],
+  ['gf', ANCHOS.num],
+  ['gc', ANCHOS.num],
+  ['dg', ANCHOS.dg],
+  ['pts', ANCHOS.pts],
 ];
 
 export function TablaPosiciones() {
   const estilos = useEstilos(crearEstilos);
   const lista = useTablaOrdenada();
+  const tx = useTextos();
 
   return (
     <View style={estilos.marco}>
@@ -37,12 +40,12 @@ export function TablaPosiciones() {
         <View>
           {/* Cabecera de columnas */}
           <View style={estilos.cabecera}>
-            {COLUMNAS.map(([t, ancho, desc], i) => (
+            {COLUMNAS.map(([clave, ancho]) => (
               <Text
-                key={i}
-                accessibilityLabel={desc}
-                style={[estilos.th, { width: ancho }, t === 'EQUIPO' && { textAlign: 'left' }]}>
-                {t}
+                key={clave}
+                accessibilityLabel={tx.liga.columnas[clave][1]}
+                style={[estilos.th, { width: ancho }, clave === 'equipo' && { textAlign: 'left' }]}>
+                {tx.liga.columnas[clave][0]}
               </Text>
             ))}
           </View>
@@ -57,8 +60,8 @@ export function TablaPosiciones() {
       {/* Sin jugadores: lleva a la pestaña donde se agregan */}
       {lista.length === 0 && (
         <View style={estilos.vacioCaja}>
-          <Text style={estilos.vacio}>Aún no hay jugadores en este torneo.</Text>
-          <Boton titulo="Agregar jugadores" onPress={() => router.push('/jugadores')} />
+          <Text style={estilos.vacio}>{tx.liga.sinJugadores}</Text>
+          <Boton titulo={tx.liga.agregarJugadores} onPress={() => router.push('/jugadores')} />
         </View>
       )}
     </View>
@@ -69,10 +72,11 @@ export function TablaPosiciones() {
 export function Leyenda() {
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
+  const tx = useTextos();
   const items: [string, string][] = [
-    [colores.oro, 'Líder'],
-    [colores.cian, 'Puestos 2 a 4'],
-    [colores.magenta, 'Último lugar'],
+    [colores.oro, tx.liga.lider],
+    [colores.cian, tx.liga.puestos],
+    [colores.magenta, tx.liga.ultimo],
   ];
   return (
     <View>
@@ -85,8 +89,7 @@ export function Leyenda() {
         ))}
       </View>
       <Text style={estilos.nota}>
-        Orden: puntos, luego diferencia de goles, luego goles a favor y, si sigue el empate, por
-        nombre.
+        {tx.liga.orden}
       </Text>
     </View>
   );

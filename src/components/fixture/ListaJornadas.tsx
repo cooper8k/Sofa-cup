@@ -14,10 +14,12 @@ import { buscarEquipo, nombreDe } from '@/torneo/tabla';
 import type { PartidoFixture } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
+import { useTextos } from '@/idioma/idioma';
 
 export function ListaJornadas() {
   const estilos = useEstilos(crearEstilos);
   const { torneo, elegido } = useTorneo();
+  const tx = useTextos();
   const { width } = useWindowDimensions();
   const F = torneo.fixture;
   if (!F) return null;
@@ -31,7 +33,7 @@ export function ListaJornadas() {
 
   return (
     <View>
-      <Subtitulo texto={`Fixture · ${jugados} de ${todos.length} jugados`} />
+      <Subtitulo texto={tx.fixture.resumen(jugados, todos.length)} />
       <View style={estilos.grilla}>
         {F.jornadas.map((partidos, j) => {
           // Quién descansa en esta fecha (número impar de equipos)
@@ -42,15 +44,16 @@ export function ListaJornadas() {
           return (
             <View key={j} style={[estilos.jornada, { width: columnas === 2 ? '48.5%' : '100%' }]}>
               <Text style={estilos.tituloJornada}>
-                Fecha {j + 1}
-                {esVuelta ? ' · vuelta' : ''}
+                {tx.fixture.fechaN(j + 1)}
+                {esVuelta ? tx.fixture.vuelta : ''}
               </Text>
               {partidos.map((m) => (
                 <FilaFixture key={m.id} partido={m} esActual={m.id === actualId} />
               ))}
               {descansan.length > 0 && (
                 <Text style={estilos.descansa}>
-                  Descansa: {descansan.map((id) => nombreDe(torneo, id)).join(', ')}
+                  {tx.fixture.descansa}
+                  {descansan.map((id) => nombreDe(torneo, id)).join(', ')}
                 </Text>
               )}
             </View>
@@ -65,6 +68,7 @@ function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActu
   const colores = useColores();
   const estilos = useEstilos(crearEstilos);
   const { torneo, elegirPartido, deshacerResultadoFixture } = useTorneo();
+  const tx = useTextos();
   const resultado = m.pid ? torneo.partidos.find((x) => x.id === m.pid) : undefined;
   const ganaLocal = !!resultado && resultado.gl > resultado.gv;
   const ganaVisita = !!resultado && resultado.gv > resultado.gl;
@@ -84,7 +88,7 @@ function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActu
         {nl}
       </Text>
       <Text style={[estilos.resultado, !resultado && estilos.pendiente]}>
-        {resultado ? `${resultado.gl} - ${resultado.gv}` : 'vs'}
+        {resultado ? `${resultado.gl} - ${resultado.gv}` : tx.fixture.vsMin}
       </Text>
       <Text style={[estilos.nombre, ganaVisita && estilos.gano]} numberOfLines={1}>
         {nv}
@@ -94,14 +98,14 @@ function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActu
         <BotonIcono
           icono="close"
           colorPresionado={colores.magenta}
-          etiqueta="Deshacer resultado"
+          etiqueta={tx.fixture.deshacerResultado}
           onPress={() => deshacerResultadoFixture(m.id)}
         />
       ) : jugable ? (
         <BotonIcono
           icono="play"
           colorPresionado={colores.cian}
-          etiqueta={`Jugar ${nl} contra ${nv} ahora`}
+          etiqueta={tx.fixture.jugarAhora(nl, nv)}
           onPress={jugarAhora}
         />
       ) : (

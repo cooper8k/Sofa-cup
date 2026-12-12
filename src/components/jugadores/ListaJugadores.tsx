@@ -12,30 +12,32 @@ import { useTablaOrdenada, useTorneo } from '@/torneo/TorneoContext';
 import { useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 import { FilaJugador } from './FilaJugador';
+import { useTextos } from '@/idioma/idioma';
 
 export function ListaJugadores() {
   const estilos = useEstilos(crearEstilos);
   const { torneo, eliminarEquipo } = useTorneo();
+  const tx = useTextos();
   const tabla = useTablaOrdenada();
   const [porBorrar, setPorBorrar] = useState<string | null>(null);
 
   if (!torneo.equipos.length) {
     return (
       <Text style={estilos.vacio}>
-        Todavía no hay jugadores. Escribe el nombre (y su club, si quieres) arriba y toca «+ Agregar».
+        {tx.jugadores.vacio}
       </Text>
     );
   }
 
   // Puesto en la tabla de cada jugador, para mostrarlo en su tarjeta
   const posicion = new Map(tabla.map((e, i) => [e.id, i + 1]));
-  const alfabetico = [...torneo.equipos].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const alfabetico = [...torneo.equipos].sort((a, b) => a.nombre.localeCompare(b.nombre, tx.orden));
   const jugadorPorBorrar = torneo.equipos.find((e) => e.id === porBorrar);
 
   return (
     <View>
-      <Subtitulo texto={`Plantel (${torneo.equipos.length})`} />
-      <Text style={estilos.ayuda}>Toca un nombre o un club para editarlo.</Text>
+      <Subtitulo texto={tx.jugadores.plantel(torneo.equipos.length)} />
+      <Text style={estilos.ayuda}>{tx.jugadores.ayuda}</Text>
 
       <View style={estilos.lista}>
         {alfabetico.map((e) => (
@@ -48,8 +50,8 @@ export function ListaJugadores() {
             {/* La confirmación aparece justo debajo del jugador elegido */}
             <Confirmacion
               visible={porBorrar === e.id}
-              mensaje={`¿Eliminar a "${jugadorPorBorrar?.nombre}" del torneo? Los partidos que ya jugó siguen contando para sus rivales.`}
-              textoSi="Sí, eliminar"
+              mensaje={tx.jugadores.confirmar(jugadorPorBorrar?.nombre ?? '')}
+              textoSi={tx.jugadores.siEliminar}
               alConfirmar={() => {
                 eliminarEquipo(e.id);
                 setPorBorrar(null);

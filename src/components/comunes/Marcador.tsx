@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { CampoGol } from '@/components/ui/CampoNumero';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props = {
   izquierda: ReactNode;
@@ -24,6 +24,7 @@ type Props = {
 };
 
 export function Marcador(p: Props) {
+  const estilos = useEstilos(crearEstilos);
   const { width } = useWindowDimensions();
   const angosto = width < 600;
 
@@ -90,6 +91,7 @@ export function NombreJugador({
   club?: string;
   alinear?: 'left' | 'right';
 }) {
+  const estilos = useEstilos(crearEstilos);
   return (
     <View>
       <Text style={[estilos.nombre, { textAlign: alinear }]}>{nombre}</Text>
@@ -98,9 +100,10 @@ export function NombreJugador({
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   caja: {
-    backgroundColor: '#0b1430',
+    backgroundColor: colores.panelResaltado,
+    borderRadius: forma.suave(12),
     borderWidth: 1,
     borderColor: colores.linea,
     padding: 14,
@@ -114,19 +117,19 @@ const estilos = StyleSheet.create({
   vsCompacto: { fontSize: 18, lineHeight: 22, textShadowRadius: 8, paddingRight: 4 },
   vs: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 26,
     color: colores.lima,
-    textShadowColor: '#c6ff3d88',
+    textShadowColor: alfa(colores.lima, '88'),
     textShadowRadius: 12,
   },
   nombre: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 28,
     lineHeight: 30,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   club: { fontFamily: fuentes.texto, fontSize: 14, color: colores.cian },
 });

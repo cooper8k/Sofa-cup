@@ -4,7 +4,7 @@
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props<T extends string> = {
   opciones: { valor: T; etiqueta: string }[];
@@ -13,6 +13,7 @@ type Props<T extends string> = {
 };
 
 export function Opciones<T extends string>({ opciones, valor, alCambiar }: Props<T>) {
+  const estilos = useEstilos(crearEstilos);
   return (
     <View style={estilos.fila} accessibilityRole="radiogroup">
       {opciones.map((o) => {
@@ -34,13 +35,15 @@ export function Opciones<T extends string>({ opciones, valor, alCambiar }: Props
 
 /** Etiqueta pequeña en mayúsculas sobre un control. */
 export function Rotulo({ texto }: { texto: string }) {
+  const estilos = useEstilos(crearEstilos);
   return <Text style={estilos.rotulo}>{texto}</Text>;
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   fila: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   opcion: {
     flexGrow: 1,
+    borderRadius: forma.suave(10),
     minHeight: 44,
     paddingHorizontal: 12,
     alignItems: 'center',
@@ -49,15 +52,18 @@ const estilos = StyleSheet.create({
     borderColor: colores.linea,
     backgroundColor: colores.fondo,
   },
-  activa: { backgroundColor: colores.cian, borderColor: colores.cian },
-  texto: { fontFamily: fuentes.condensada, fontSize: 15, color: colores.apagado, textTransform: 'uppercase' },
+  // Día/Noche: la opción elegida va en el acento principal, como las pestañas del diseño neón
+  activa: forma.redondeada
+    ? { backgroundColor: colores.lima, borderColor: colores.lima, ...forma.brillo(colores.lima) }
+    : { backgroundColor: colores.cian, borderColor: colores.cian },
+  texto: { fontFamily: fuentes.condensada, fontSize: 15, color: colores.apagado, textTransform: fuentes.mayusculas },
   textoActivo: { color: colores.textoSobreAcento },
   rotulo: {
     fontFamily: fuentes.condensada,
     fontSize: 14,
     letterSpacing: 1,
     color: colores.apagado,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     marginBottom: 6,
   },
 });

@@ -13,9 +13,10 @@ import { Selector } from '@/components/ui/Selector';
 import { FORMATOS } from '@/torneo/eliminatoria';
 import type { Llave } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function ControlesLlave() {
+  const estilos = useEstilos(crearEstilos);
   const { torneo, generarLlave } = useTorneo();
   const n = torneo.equipos.length;
   const disponibles = FORMATOS.filter(([s]) => s <= n);
@@ -83,15 +84,14 @@ export function ControlesLlave() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   caja: {
     gap: 14,
     backgroundColor: colores.panel2,
     borderWidth: 1,
     borderColor: colores.linea,
     padding: 16,
-    borderTopLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    ...forma.esquinas(16),
   },
   info: { color: colores.apagado, fontFamily: fuentes.texto, fontSize: 14, marginTop: 10 },
 });

@@ -8,7 +8,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/ui/Boton';
 import { useTablaOrdenada } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { ANCHOS } from './columnas';
 import { FilaEquipo } from './FilaEquipo';
@@ -28,6 +28,7 @@ const COLUMNAS: [string, number, string][] = [
 ];
 
 export function TablaPosiciones() {
+  const estilos = useEstilos(crearEstilos);
   const lista = useTablaOrdenada();
 
   return (
@@ -57,7 +58,7 @@ export function TablaPosiciones() {
       {lista.length === 0 && (
         <View style={estilos.vacioCaja}>
           <Text style={estilos.vacio}>Aún no hay jugadores en este torneo.</Text>
-          <Boton titulo="Agregar jugadores" onPress={() => router.navigate('/jugadores')} />
+          <Boton titulo="Agregar jugadores" onPress={() => router.push('/jugadores')} />
         </View>
       )}
     </View>
@@ -66,6 +67,8 @@ export function TablaPosiciones() {
 
 /** Explicación de los colores de zona. */
 export function Leyenda() {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const items: [string, string][] = [
     [colores.oro, 'Líder'],
     [colores.cian, 'Puestos 2 a 4'],
@@ -89,18 +92,17 @@ export function Leyenda() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   marco: {
     backgroundColor: colores.panel1,
     borderWidth: 1,
     borderColor: colores.linea,
-    borderTopLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    ...forma.esquinas(16),
     overflow: 'hidden',
   },
   cabecera: {
     flexDirection: 'row',
-    backgroundColor: '#0a1122',
+    backgroundColor: colores.panel1,
     borderBottomWidth: 1,
     borderBottomColor: colores.linea,
   },
@@ -120,6 +122,6 @@ const estilos = StyleSheet.create({
   },
   leyenda: { flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 },
   itemLeyenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cuadro: { width: 10, height: 10, transform: [{ skewX: '-12deg' }] },
+  cuadro: { width: 10, height: 10, borderRadius: forma.suave(2), transform: [{ skewX: fuentes.inclinado ? '-12deg' : '0deg' }] },
   nota: { color: colores.apagado, fontFamily: fuentes.texto, fontSize: 14, marginTop: 4 },
 });

@@ -5,9 +5,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function TarjetaCampeon({ nombre }: { nombre: string }) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   return (
     <View style={estilos.tarjeta}>
       {/* Trofeo vectorial dorado (más brillante cuando ya hay campeón) */}
@@ -15,7 +17,7 @@ export function TarjetaCampeon({ nombre }: { nombre: string }) {
         <Ionicons
           name="trophy"
           size={64}
-          color={nombre ? colores.oro : '#ffc83d66'}
+          color={nombre ? colores.oro : alfa(colores.oro, '66')}
           accessibilityElementsHidden
           importantForAccessibility="no"
         />
@@ -32,7 +34,7 @@ export function TarjetaCampeon({ nombre }: { nombre: string }) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   tarjeta: {
     alignItems: 'center',
     gap: 8,
@@ -41,8 +43,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: colores.oro,
     backgroundColor: colores.panel1,
-    borderTopLeftRadius: 14,
-    borderBottomRightRadius: 14,
+    ...forma.esquinas(14),
   },
   // Círculo suave detrás del trofeo (imita el resplandor del diseño)
   halo: {
@@ -51,16 +52,16 @@ const estilos = StyleSheet.create({
     borderRadius: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#ffc83d10',
+    backgroundColor: alfa(colores.oro, '10'),
   },
-  haloActivo: { backgroundColor: '#ffc83d26' },
+  haloActivo: { backgroundColor: alfa(colores.oro, '26') },
   nombre: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 30,
     lineHeight: 32,
     color: colores.oro,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     textAlign: 'center',
     paddingHorizontal: 6, // espacio para la cursiva simulada
   },
@@ -69,6 +70,6 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 1,
     color: colores.apagado,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
 });

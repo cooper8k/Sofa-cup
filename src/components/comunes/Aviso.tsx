@@ -6,9 +6,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function Aviso() {
+  const estilos = useEstilos(crearEstilos);
   const { aviso } = useTorneo();
   const { top } = useSafeAreaInsets();
   if (!aviso) return null;
@@ -22,7 +23,7 @@ export function Aviso() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   contenedor: {
     position: 'absolute',
     left: 16,
@@ -32,6 +33,7 @@ const estilos = StyleSheet.create({
   },
   texto: {
     backgroundColor: colores.panel2,
+    borderRadius: forma.suave(10),
     borderWidth: 1,
     borderColor: colores.lima,
     color: colores.lima,

@@ -4,7 +4,7 @@
  */
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { Boton } from './Boton';
 
@@ -17,6 +17,7 @@ type Props = {
 };
 
 export function Confirmacion({ visible, mensaje, textoSi, alConfirmar, alCancelar }: Props) {
+  const estilos = useEstilos(crearEstilos);
   if (!visible) return null;
   return (
     <View style={estilos.caja} accessibilityRole="alert">
@@ -29,13 +30,14 @@ export function Confirmacion({ visible, mensaje, textoSi, alConfirmar, alCancela
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   caja: {
     marginTop: 10,
+    borderRadius: forma.suave(10),
     gap: 8,
-    backgroundColor: '#ff2e8814',
+    backgroundColor: alfa(colores.magenta, '14'),
     borderWidth: 1,
-    borderColor: '#ff2e8855',
+    borderColor: alfa(colores.magenta, '55'),
     padding: 12,
   },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: 15 },

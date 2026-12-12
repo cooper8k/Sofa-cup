@@ -14,9 +14,11 @@ import { ListaJornadas } from '@/components/fixture/ListaJornadas';
 import { ListaPartidosManuales } from '@/components/liga/ListaPartidosManuales';
 import { TituloSeccion } from '@/components/ui/Tarjeta';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export default function ResultadosScreen() {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { modo } = useLocalSearchParams<{ modo?: string }>();
   const { torneo } = useTorneo();
   const esFixture = modo !== 'manual';
@@ -49,8 +51,8 @@ export default function ResultadosScreen() {
   );
 }
 
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: '#050811' },
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
+  raiz: { flex: 1, backgroundColor: colores.fondoProfundo },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -64,6 +66,7 @@ const estilos = StyleSheet.create({
   cerrar: {
     width: 48,
     height: 48,
+    borderRadius: forma.suave(10),
     borderWidth: 1,
     borderColor: colores.linea,
     backgroundColor: colores.panel1,

@@ -28,7 +28,7 @@ import {
   View,
 } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 import { FondoBalones } from './FondoBalones';
 
@@ -46,6 +46,8 @@ type Props = {
 };
 
 export function PantallaCarga({ alTerminar }: Props) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   // Tamaño del logo según el ancho de pantalla: como máximo 88, y nunca más
   // del ~20 % del ancho, para que "S-CUP" quepa en una línea en cualquier celular.
   const { width } = useWindowDimensions();
@@ -155,7 +157,7 @@ export function PantallaCarga({ alTerminar }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes) => StyleSheet.create({
   fondo: {
     backgroundColor: colores.fondo,
     alignItems: 'center',
@@ -164,8 +166,8 @@ const estilos = StyleSheet.create({
     overflow: 'hidden',
   },
   brillo: { position: 'absolute', width: 420, height: 420, borderRadius: 210 },
-  brilloAzul: { top: -140, right: -140, backgroundColor: '#1b2f6b55' },
-  brilloLima: { bottom: -180, left: -160, backgroundColor: '#c6ff3d10' },
+  brilloAzul: { top: -140, right: -140, backgroundColor: alfa(colores.cian, '22') },
+  brilloLima: { bottom: -180, left: -160, backgroundColor: alfa(colores.lima, '10') },
   logo: {
     fontFamily: fuentes.condensadaNegra,
     // Sin fontStyle 'italic': la inclinación la da el skewX del contenedor.
@@ -173,7 +175,7 @@ const estilos = StyleSheet.create({
     letterSpacing: 1,
     // Brillo cian. El padding le deja espacio para que el resplandor no se
     // corte en un recuadro visible alrededor del texto.
-    textShadowColor: '#21e6ff55',
+    textShadowColor: alfa(colores.cian, '55'),
     textShadowRadius: 18,
     padding: 16,
   },
@@ -200,7 +202,7 @@ const estilos = StyleSheet.create({
     bottom: '18%',
     width: 160,
     height: 4,
-    backgroundColor: '#ffffff12',
+    backgroundColor: alfa(colores.contraste, '12'),
     overflow: 'hidden',
   },
   relleno: { height: '100%', backgroundColor: colores.lima },

@@ -7,7 +7,7 @@
  */
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Variante = 'primario' | 'fantasma' | 'peligro' | 'contorno';
 
@@ -28,6 +28,8 @@ export function Boton({
   estilo,
   etiquetaAccesible,
 }: Props) {
+  const estilos = useEstilos(crearEstilos);
+  const textos = useEstilos(crearTextos);
   return (
     <Pressable
       onPress={onPress}
@@ -47,7 +49,7 @@ export function Boton({
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   base: {
     minHeight: 46,
     paddingHorizontal: 18,
@@ -56,25 +58,24 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'transparent',
     // Esquinas "cortadas" del diseño original: aproximadas con un radio asimétrico
-    borderTopLeftRadius: 10,
-    borderBottomRightRadius: 10,
+    ...forma.esquinas(10),
   },
-  primario: { backgroundColor: colores.lima },
+  primario: { backgroundColor: colores.lima, ...forma.brillo(colores.lima) },
   fantasma: { backgroundColor: colores.panel1, borderColor: colores.linea },
   peligro: { backgroundColor: colores.panel1, borderColor: colores.linea },
-  contorno: { backgroundColor: '#21e6ff12', borderColor: colores.cian },
+  contorno: { backgroundColor: alfa(colores.cian, '12'), borderColor: colores.cian },
   presionado: { opacity: 0.75, transform: [{ translateY: 1 }] },
   deshabilitado: { opacity: 0.4 },
   texto: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 17,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     letterSpacing: 0.5,
   },
 });
 
-const textos = StyleSheet.create({
+const crearTextos = (colores: Colores, fuentes: Fuentes) => StyleSheet.create({
   primario: { color: colores.textoSobreAcento },
   fantasma: { color: colores.tinta, fontFamily: fuentes.condensadaSemi, fontStyle: 'normal', fontSize: 15 },
   peligro: { color: colores.magenta, fontFamily: fuentes.condensadaSemi, fontStyle: 'normal', fontSize: 15 },

@@ -9,11 +9,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Confirmacion } from '@/components/ui/Confirmacion';
 import { Subtitulo } from '@/components/ui/Tarjeta';
 import { useTablaOrdenada, useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 import { FilaJugador } from './FilaJugador';
 
 export function ListaJugadores() {
+  const estilos = useEstilos(crearEstilos);
   const { torneo, eliminarEquipo } = useTorneo();
   const tabla = useTablaOrdenada();
   const [porBorrar, setPorBorrar] = useState<string | null>(null);
@@ -62,7 +63,7 @@ export function ListaJugadores() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes) => StyleSheet.create({
   lista: { gap: 8, marginTop: 8 },
   ayuda: { fontFamily: fuentes.texto, fontSize: 13, color: colores.apagado },
   vacio: {

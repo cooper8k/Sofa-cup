@@ -12,18 +12,23 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Marcador, NombreJugador } from '@/components/comunes/Marcador';
 import { Boton } from '@/components/ui/Boton';
+import { PartidaRey } from './PartidaRey';
 import { partidoActual } from '@/torneo/fixture';
 import { buscarEquipo } from '@/torneo/tabla';
 import type { PartidoFixture } from '@/torneo/tipos';
 import { useTablaOrdenada, useTorneo } from '@/torneo/TorneoContext';
 import { leerMarcador } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function ProximoPartido() {
+  const estilos = useEstilos(crearEstilos);
   const { torneo, elegido } = useTorneo();
   const tabla = useTablaOrdenada();
   const F = torneo.fixture;
   const n = torneo.equipos.length;
+
+  // Modo "el que gana sigue": tiene su propio panel
+  if (torneo.rey) return <PartidaRey />;
 
   // Sin fixture todavía
   if (!F) {
@@ -31,7 +36,7 @@ export function ProximoPartido() {
       <Text style={estilos.vacio}>
         {n < 2
           ? 'Agrega al menos 2 jugadores para armar el fixture.'
-          : `Hay ${n} jugadores. Elige el formato y aprieta «Generar fixture»: se arma el calendario completo y te va diciendo quién juega.`}
+          : `Hay ${n} jugadores. Elige el formato y aprieta «Generar fixture»: se arma el calendario completo y te va diciendo quién juega. O elige «El que gana sigue»: el ganador se queda en cancha.`}
       </Text>
     );
   }
@@ -102,6 +107,7 @@ function TarjetaPartido({
   titulo: string;
   pie: string;
 }) {
+  const estilos = useEstilos(crearEstilos);
   const { torneo, guardarResultadoFixture } = useTorneo();
   const [gl, setGl] = useState('0');
   const [gv, setGv] = useState('0');
@@ -136,7 +142,7 @@ function TarjetaPartido({
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   vacio: {
     padding: 36,
     textAlign: 'center',
@@ -147,19 +153,19 @@ const estilos = StyleSheet.create({
   tarjeta: {
     marginTop: 20,
     padding: 16,
-    backgroundColor: '#1a2b5c',
+    backgroundColor: colores.panelResaltado,
     borderWidth: 1,
     borderColor: colores.linea,
-    borderTopLeftRadius: 20,
-    borderBottomRightRadius: 20,
+    ...forma.esquinas(20),
   },
   etiqueta: {
     alignSelf: 'flex-start',
+    borderRadius: forma.suave(8),
     backgroundColor: colores.lima,
     paddingHorizontal: 12,
     paddingVertical: 2,
     marginBottom: 14,
-    transform: [{ skewX: '-12deg' }],
+    transform: [{ skewX: fuentes.inclinado ? '-12deg' : '0deg' }],
   },
   etiquetaTexto: {
     fontFamily: fuentes.condensada,
@@ -177,6 +183,7 @@ const estilos = StyleSheet.create({
   },
   terminado: {
     marginTop: 20,
+    borderRadius: forma.suave(12),
     padding: 26,
     alignItems: 'center',
     borderWidth: 1,
@@ -185,19 +192,19 @@ const estilos = StyleSheet.create({
   },
   terminadoTitulo: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 30,
     color: colores.oro,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   texto: { color: colores.tinta, fontFamily: fuentes.texto, fontSize: 16, textAlign: 'center' },
   campeon: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 24,
     color: colores.lima,
   },
-  barra: { height: 8, backgroundColor: '#ffffff12', marginTop: 18, marginBottom: 6, overflow: 'hidden' },
+  barra: { height: 8, borderRadius: forma.suave(4), backgroundColor: alfa(colores.contraste, '12'), marginTop: 18, marginBottom: 6, overflow: 'hidden' },
   relleno: { height: '100%', backgroundColor: colores.lima },
   nota: { color: colores.apagado, fontFamily: fuentes.texto, fontSize: 14 },
 });

@@ -38,24 +38,38 @@ export function crearEquipo(id: string, nombre: string, club: string): Equipo {
 }
 
 /**
+ * Resultado para el local: 1 gana, 0 empate, -1 pierde.
+ * Si empataron en goles pero hay penales ("el que gana sigue"), los penales
+ * deciden: el que los gana se lleva la victoria.
+ */
+export function resultadoLocal(m: Pick<Partido, 'gl' | 'gv' | 'penL' | 'penV'>): 1 | 0 | -1 {
+  if (m.gl !== m.gv) return m.gl > m.gv ? 1 : -1;
+  if (m.penL != null && m.penV != null && m.penL !== m.penV) return m.penL > m.penV ? 1 : -1;
+  return 0;
+}
+
+/**
  * Suma (signo = 1) o resta (signo = -1) un partido a la tabla.
  * Restar sirve para "deshacer" un resultado. Nunca deja valores negativos.
- * Victoria = 3 puntos, empate = 1, derrota = 0.
+ * Victoria = 3 puntos, empate = 1, derrota = 0. Ganar por penales cuenta
+ * como victoria (3 puntos) y perderlos como derrota; los goles quedan
+ * como terminó el partido.
  */
 export function aplicarPartido(t: Torneo, m: Partido, signo: 1 | -1): void {
-  const sumar = (e: Equipo | undefined, gf: number, gc: number) => {
+  const sumar = (e: Equipo | undefined, gf: number, gc: number, r: 1 | 0 | -1) => {
     if (!e) return; // el equipo pudo haber sido eliminado
     const mas = (k: Campo, cuanto = 1) => (e[k] = Math.max(0, e[k] + signo * cuanto));
     mas('pj');
     mas('gf', gf);
     mas('gc', gc);
-    if (gf > gc) mas('pg');
-    else if (gf === gc) mas('pe');
+    if (r > 0) mas('pg');
+    else if (r === 0) mas('pe');
     else mas('pp');
-    mas('pts', gf > gc ? 3 : gf === gc ? 1 : 0);
+    mas('pts', r > 0 ? 3 : r === 0 ? 1 : 0);
   };
-  sumar(buscarEquipo(t, m.local), m.gl, m.gv);
-  sumar(buscarEquipo(t, m.visita), m.gv, m.gl);
+  const r = resultadoLocal(m);
+  sumar(buscarEquipo(t, m.local), m.gl, m.gv, r);
+  sumar(buscarEquipo(t, m.visita), m.gv, m.gl, r === 0 ? 0 : r > 0 ? -1 : 1);
 }
 
 /**

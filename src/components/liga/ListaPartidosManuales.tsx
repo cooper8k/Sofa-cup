@@ -9,9 +9,11 @@ import { BotonIcono } from '@/components/ui/BotonIcono';
 import { Subtitulo } from '@/components/ui/Tarjeta';
 import { nombreDe } from '@/torneo/tabla';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function ListaPartidosManuales() {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { torneo, quitarPartido } = useTorneo();
   const sueltos = torneo.partidos.filter((m) => !m.fx);
   if (!sueltos.length) return null;
@@ -48,35 +50,36 @@ export function ListaPartidosManuales() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingVertical: 8,
     borderTopWidth: 1,
-    borderTopColor: '#ffffff0f',
+    borderTopColor: alfa(colores.contraste, '0f'),
   },
   nombre: {
     flex: 1,
     fontFamily: fuentes.condensadaSemi,
     fontSize: 16,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   derecha: { textAlign: 'right' },
   gano: { color: colores.lima },
   resultado: {
-    backgroundColor: colores.textoSobreAcento,
+    borderRadius: forma.suave(8),
+    backgroundColor: forma.redondeada ? colores.fondo : colores.textoSobreAcento,
     borderWidth: 1,
     borderColor: colores.linea,
     paddingHorizontal: 12,
     paddingVertical: 2,
-    transform: [{ skewX: '-10deg' }],
+    transform: [{ skewX: fuentes.inclinado ? '-10deg' : '0deg' }],
   },
   resultadoTexto: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 20,
     color: colores.tinta,
   },

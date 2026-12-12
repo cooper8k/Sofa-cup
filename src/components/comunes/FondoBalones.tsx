@@ -14,7 +14,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
-import { colores } from '@/theme/tema';
+import { useColores, useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 /**
  * Diseños de balón disponibles (todos vienen en @expo/vector-icons, sin
@@ -54,24 +54,26 @@ const BALONES: {
   pos: ViewStyle;
   giro: string;
   opacidad: number;
-  color: string;
+  color: 'cian' | 'tinta' | 'lima'; // color del tema actual
 }[] = [
   // Arriba a la derecha (resplandor azul)
-  { diseno: 'clasico', tam: 230, pos: { top: -55, right: -65 }, giro: '-15deg', opacidad: 0.08, color: colores.cian },
-  { diseno: 'contorno', tam: 70, pos: { top: '22%', right: '12%' }, giro: '20deg', opacidad: 0.08, color: colores.tinta },
+  { diseno: 'clasico', tam: 230, pos: { top: -55, right: -65 }, giro: '-15deg', opacidad: 0.08, color: 'cian' },
+  { diseno: 'contorno', tam: 70, pos: { top: '22%', right: '12%' }, giro: '20deg', opacidad: 0.08, color: 'tinta' },
   // Abajo a la izquierda (resplandor lima)
-  { diseno: 'relleno', tam: 260, pos: { bottom: -70, left: -80 }, giro: '25deg', opacidad: 0.07, color: colores.lima },
-  { diseno: 'retro', tam: 86, pos: { bottom: '26%', left: '8%' }, giro: '-30deg', opacidad: 0.07, color: colores.tinta },
+  { diseno: 'relleno', tam: 260, pos: { bottom: -70, left: -80 }, giro: '25deg', opacidad: 0.07, color: 'lima' },
+  { diseno: 'retro', tam: 86, pos: { bottom: '26%', left: '8%' }, giro: '-30deg', opacidad: 0.07, color: 'tinta' },
   // Sueltos
-  { diseno: 'curvas', tam: 48, pos: { top: '12%', left: '14%' }, giro: '10deg', opacidad: 0.07, color: colores.lima },
-  { diseno: 'retro', tam: 40, pos: { top: '46%', right: '6%' }, giro: '-12deg', opacidad: 0.06, color: colores.cian },
-  { diseno: 'curvas', tam: 120, pos: { bottom: '8%', right: '-6%' }, giro: '35deg', opacidad: 0.05, color: colores.tinta },
+  { diseno: 'curvas', tam: 48, pos: { top: '12%', left: '14%' }, giro: '10deg', opacidad: 0.07, color: 'lima' },
+  { diseno: 'retro', tam: 40, pos: { top: '46%', right: '6%' }, giro: '-12deg', opacidad: 0.06, color: 'cian' },
+  { diseno: 'curvas', tam: 120, pos: { bottom: '8%', right: '-6%' }, giro: '35deg', opacidad: 0.05, color: 'tinta' },
 ];
 
 /** Intensidad para las pantallas de la app (más tenue que la pantalla de carga). */
 export const INTENSIDAD_FONDO = 0.7;
 
 export function FondoBalones({ intensidad = 1 }: { intensidad?: number }) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   return (
     <View
       style={[StyleSheet.absoluteFill, estilos.capa]}
@@ -84,7 +86,7 @@ export function FondoBalones({ intensidad = 1 }: { intensidad?: number }) {
           <Balon
             key={i}
             size={b.tam}
-            color={b.color}
+            color={colores[b.color]}
             style={[
               estilos.balon,
               b.pos,
@@ -97,7 +99,7 @@ export function FondoBalones({ intensidad = 1 }: { intensidad?: number }) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes) => StyleSheet.create({
   capa: { overflow: 'hidden' },
   balon: { position: 'absolute' },
 });

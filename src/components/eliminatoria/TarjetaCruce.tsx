@@ -9,7 +9,7 @@ import { CampoNumero } from '@/components/ui/CampoNumero';
 import { ganador, necesitaPenales } from '@/torneo/eliminatoria';
 import type { Cruce } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props = {
   cruce: Cruce;
@@ -19,6 +19,8 @@ type Props = {
 };
 
 export function TarjetaCruce({ cruce: m, ronda, indice, esFinal }: Props) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { editarCruce } = useTorneo();
   const gano = ganador(m);
   const listo = !!m.a && !!m.b; // ambos equipos definidos
@@ -75,16 +77,16 @@ export function TarjetaCruce({ cruce: m, ronda, indice, esFinal }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   tarjeta: {
     backgroundColor: colores.panel2,
     borderWidth: 1,
     borderColor: colores.linea,
     padding: 8,
-    borderTopLeftRadius: 10,
-    borderBottomRightRadius: 10,
+    ...forma.esquinas(10),
   },
   equipo: {
+    borderRadius: forma.suave(6),
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -94,17 +96,18 @@ const estilos = StyleSheet.create({
     borderLeftColor: 'transparent',
   },
   ganador: { borderLeftColor: colores.lima },
-  separador: { height: 1, backgroundColor: '#ffffff0f' },
+  separador: { height: 1, backgroundColor: alfa(colores.contraste, '0f') },
   nombre: {
     flex: 1,
     fontFamily: fuentes.condensada,
     fontSize: 17,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   porDefinir: { color: colores.apagado, fontFamily: fuentes.condensadaSemi, textTransform: 'none' },
-  gol: { fontFamily: fuentes.condensadaNegra, fontStyle: 'italic', fontSize: 20 },
+  gol: { fontFamily: fuentes.condensadaNegra, fontStyle: fuentes.cursiva, fontSize: 20 },
   penales: {
+    borderRadius: forma.suave(6),
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -112,7 +115,7 @@ const estilos = StyleSheet.create({
     marginTop: 6,
     paddingVertical: 6,
     paddingHorizontal: 8,
-    backgroundColor: '#ffc83d14',
+    backgroundColor: alfa(colores.oro, '14'),
   },
   penalesCampos: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   penalesTexto: {
@@ -120,14 +123,13 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 0.5,
     color: colores.oro,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   penal: {
     width: 44,
     height: 36,
-    borderColor: '#ffc83d55',
+    borderColor: alfa(colores.oro, '55'),
     backgroundColor: colores.fondo,
-    borderTopLeftRadius: 0,
-    borderBottomRightRadius: 0,
+    ...forma.esquinas(0),
   },
 });

@@ -8,7 +8,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export type Opcion<T extends string | number> = { valor: T; etiqueta: string };
 
@@ -30,6 +30,8 @@ export function Selector<T extends string | number>({
   etiqueta,
   deshabilitado,
 }: Props<T>) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const [abierto, setAbierto] = useState(false);
   const actual = opciones.find((o) => o.valor === valor);
 
@@ -83,33 +85,35 @@ export function Selector<T extends string | number>({
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   boton: {
     height: 50,
+    borderRadius: forma.suave(10),
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: '#ffffff22',
-    backgroundColor: '#070b16cc',
+    borderColor: alfa(colores.contraste, '22'),
+    backgroundColor: alfa(colores.fondo, 'cc'),
   },
   valor: {
     flex: 1,
     fontFamily: fuentes.condensada,
     fontSize: 17,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   vacio: { color: colores.apagado, textTransform: 'none' },
   fondo: {
     flex: 1,
-    backgroundColor: '#050811e6',
+    backgroundColor: colores.velo,
     justifyContent: 'center',
     padding: 24,
   },
   hoja: {
     maxHeight: '75%',
+    borderRadius: forma.suave(12),
     backgroundColor: colores.panel2,
     borderWidth: 1,
     borderColor: colores.linea,
@@ -123,14 +127,15 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     letterSpacing: 1,
     color: colores.apagado,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     marginBottom: 8,
   },
   opcion: {
+    borderRadius: forma.suave(8),
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderTopWidth: 1,
-    borderTopColor: '#ffffff0f',
+    borderTopColor: alfa(colores.contraste, '0f'),
   },
-  opcionActiva: { backgroundColor: '#c6ff3d12' },
+  opcionActiva: { backgroundColor: alfa(colores.lima, '12') },
 });

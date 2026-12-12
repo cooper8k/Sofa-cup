@@ -4,7 +4,7 @@
  * así la app nunca se rompe por un JSON mal formado.
  */
 import { CAMPOS } from './tabla';
-import type { Biblioteca, Equipo, Fixture, Llave, Torneo } from './tipos';
+import type { Biblioteca, Equipo, Fixture, Llave, ReyDeCancha, Torneo } from './tipos';
 import {
   enteroSeguro,
   gol,
@@ -25,6 +25,7 @@ export const torneoVacio = (titulo = TITULO_POR_DEFECTO): Torneo => ({
   partidos: [],
   llave: null,
   fixture: null,
+  rey: null,
   vista: 'liga',
 });
 
@@ -141,6 +142,8 @@ export function limpiarTorneo(d: Cualquiera): Torneo {
       nl: texto(m.nl, MAX_NOMBRE),
       nv: texto(m.nv, MAX_NOMBRE),
       fx: m.fx ? String(m.fx) : '',
+      // Penales (solo si empataron en "el que gana sigue")
+      ...(m.penL != null && m.penV != null ? { penL: enteroSeguro(m.penL), penV: enteroSeguro(m.penV) } : null),
     }));
 
   return {
@@ -149,7 +152,8 @@ export function limpiarTorneo(d: Cualquiera): Torneo {
     partidos,
     llave: limpiarLlave(d.llave),
     fixture: limpiarFixture(d.fixture),
-    vista: ['fix', 'copa', 'jug'].includes(d.vista) ? d.vista : 'liga',
+    rey: limpiarRey(d.rey),
+    vista: ['fix', 'copa', 'stats', 'jug'].includes(d.vista) ? d.vista : 'liga',
   };
 }
 
@@ -185,5 +189,27 @@ function limpiarFixture(f: Cualquiera): Fixture | null {
           pid: m.pid ? String(m.pid) : '',
         })),
     ),
+  };
+}
+
+function limpiarRey(r: Cualquiera): ReyDeCancha | null {
+  if (!r || !Array.isArray(r.cola)) return null;
+  const ids = (v: Cualquiera): string[] => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  const record = (x: Cualquiera): ReyDeCancha['record'] =>
+    x && typeof x.id === 'string'
+      ? { id: x.id, nombre: String(x.nombre ?? '').slice(0, MAX_NOMBRE), n: enteroSeguro(x.n) }
+      : null;
+  return {
+    cola: ids(r.cola),
+    racha: enteroSeguro(r.racha),
+    record: record(r.record),
+    pasos: (Array.isArray(r.pasos) ? r.pasos : [])
+      .filter((p: Cualquiera) => p && typeof p.pid === 'string')
+      .map((p: Cualquiera) => ({
+        pid: p.pid,
+        cola: ids(p.cola),
+        racha: enteroSeguro(p.racha),
+        record: record(p.record),
+      })),
   };
 }

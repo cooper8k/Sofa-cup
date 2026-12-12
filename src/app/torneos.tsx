@@ -4,6 +4,7 @@
  * Lista todos los torneos guardados (el más reciente primero). Desde aquí:
  *  - se abre otro torneo (tocándolo),
  *  - se crea uno nuevo,
+ *  - se renombra uno (lápiz: el nombre se edita ahí mismo),
  *  - se elimina uno (con confirmación).
  */
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -18,12 +19,26 @@ import { Confirmacion } from '@/components/ui/Confirmacion';
 import { Subtitulo, TituloSeccion } from '@/components/ui/Tarjeta';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_TITULO } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export default function TorneosScreen() {
-  const { torneos, crearTorneo, abrirTorneo, eliminarTorneo } = useTorneo();
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
+  const { torneos, crearTorneo, abrirTorneo, renombrarTorneo, eliminarTorneo } = useTorneo();
   const [nombre, setNombre] = useState('');
   const [porBorrar, setPorBorrar] = useState<string | null>(null);
+  // Torneo cuyo nombre se está editando y el texto en curso
+  const [editando, setEditando] = useState<string | null>(null);
+  const [nombreEditado, setNombreEditado] = useState('');
+
+  const empezarEdicion = (id: string, titulo: string) => {
+    setEditando(id);
+    setNombreEditado(titulo);
+  };
+
+  const guardarNombre = () => {
+    if (editando && renombrarTorneo(editando, nombreEditado)) setEditando(null);
+  };
 
   const cerrar = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -74,32 +89,78 @@ export default function TorneosScreen() {
 
         {torneos.map((t) => (
           <View key={t.id} style={[estilos.fila, t.activo && estilos.filaActiva]}>
-            {/* Tocar la tarjeta abre el torneo */}
-            <Pressable
-              onPress={() => abrir(t.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`Abrir ${t.titulo}`}
-              accessibilityState={{ selected: t.activo }}
-              style={({ pressed }) => [estilos.info, pressed && { opacity: 0.6 }]}>
-              <Text style={[estilos.titulo, t.activo && { color: colores.lima }]} numberOfLines={1}>
-                {t.titulo}
-              </Text>
-              <Text style={estilos.detalle}>
-                {t.jugadores} {t.jugadores === 1 ? 'jugador' : 'jugadores'} · {t.partidos}{' '}
-                {t.partidos === 1 ? 'partido' : 'partidos'}
-                {t.activo ? ' · abierto' : ''}
-              </Text>
-            </Pressable>
+            {editando === t.id ? (
+              <>
+                {/* Edición del nombre en la misma fila */}
+                <TextInput
+                  value={nombreEditado}
+                  onChangeText={setNombreEditado}
+                  maxLength={MAX_TITULO}
+                  autoFocus
+                  selectTextOnFocus
+                  returnKeyType="done"
+                  onSubmitEditing={guardarNombre}
+                  accessibilityLabel={`Nuevo nombre para ${t.titulo}`}
+                  style={estilos.campoNombre}
+                />
+                <Pressable
+                  onPress={guardarNombre}
+                  accessibilityRole="button"
+                  accessibilityLabel="Guardar nombre"
+                  style={estilos.accion}>
+                  {({ pressed }) => (
+                    <Ionicons name="checkmark" size={24} color={pressed ? colores.tinta : colores.lima} />
+                  )}
+                </Pressable>
+                <Pressable
+                  onPress={() => setEditando(null)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Cancelar edición"
+                  style={estilos.accion}>
+                  {({ pressed }) => (
+                    <Ionicons name="close" size={22} color={pressed ? colores.tinta : colores.apagado} />
+                  )}
+                </Pressable>
+              </>
+            ) : (
+              <>
+                {/* Tocar la tarjeta abre el torneo */}
+                <Pressable
+                  onPress={() => abrir(t.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Abrir ${t.titulo}`}
+                  accessibilityState={{ selected: t.activo }}
+                  style={({ pressed }) => [estilos.info, pressed && { opacity: 0.6 }]}>
+                  <Text style={[estilos.titulo, t.activo && { color: colores.lima }]} numberOfLines={1}>
+                    {t.titulo}
+                  </Text>
+                  <Text style={estilos.detalle}>
+                    {t.jugadores} {t.jugadores === 1 ? 'jugador' : 'jugadores'} · {t.partidos}{' '}
+                    {t.partidos === 1 ? 'partido' : 'partidos'}
+                    {t.activo ? ' · abierto' : ''}
+                  </Text>
+                </Pressable>
 
-            <Pressable
-              onPress={() => setPorBorrar(t.id)}
-              accessibilityRole="button"
-              accessibilityLabel={`Eliminar ${t.titulo}`}
-              style={estilos.borrar}>
-              {({ pressed }) => (
-                <Ionicons name="trash-outline" size={20} color={pressed ? colores.magenta : colores.apagado} />
-              )}
-            </Pressable>
+                <Pressable
+                  onPress={() => empezarEdicion(t.id, t.titulo)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Cambiar nombre de ${t.titulo}`}
+                  style={estilos.accion}>
+                  {({ pressed }) => (
+                    <Ionicons name="pencil" size={19} color={pressed ? colores.cian : colores.apagado} />
+                  )}
+                </Pressable>
+                <Pressable
+                  onPress={() => setPorBorrar(t.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Eliminar ${t.titulo}`}
+                  style={estilos.borrar}>
+                  {({ pressed }) => (
+                    <Ionicons name="trash-outline" size={20} color={pressed ? colores.magenta : colores.apagado} />
+                  )}
+                </Pressable>
+              </>
+            )}
           </View>
         ))}
 
@@ -118,8 +179,8 @@ export default function TorneosScreen() {
   );
 }
 
-const estilos = StyleSheet.create({
-  raiz: { flex: 1, backgroundColor: '#050811' },
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
+  raiz: { flex: 1, backgroundColor: colores.fondoProfundo },
   encabezado: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -133,6 +194,7 @@ const estilos = StyleSheet.create({
   cerrar: {
     width: 48,
     height: 48,
+    borderRadius: forma.suave(10),
     borderWidth: 1,
     borderColor: colores.linea,
     backgroundColor: colores.panel1,
@@ -150,6 +212,7 @@ const estilos = StyleSheet.create({
   nuevo: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   campo: {
     flexGrow: 1,
+    borderRadius: forma.suave(10),
     flexBasis: 200,
     height: 48,
     borderWidth: 1,
@@ -162,6 +225,7 @@ const estilos = StyleSheet.create({
   },
   fila: {
     flexDirection: 'row',
+    borderRadius: forma.suave(10),
     alignItems: 'center',
     marginTop: 8,
     backgroundColor: colores.panel1,
@@ -169,14 +233,30 @@ const estilos = StyleSheet.create({
     borderColor: colores.linea,
     borderLeftWidth: 4,
   },
-  filaActiva: { borderLeftColor: colores.lima, backgroundColor: '#c6ff3d0d' },
+  filaActiva: { borderLeftColor: colores.lima, backgroundColor: alfa(colores.lima, '0d') },
   info: { flex: 1, paddingVertical: 12, paddingHorizontal: 14 },
   titulo: {
     fontFamily: fuentes.condensadaNegra,
     fontSize: 20,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   detalle: { fontFamily: fuentes.texto, fontSize: 13, color: colores.apagado },
+  accion: { width: 46, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  campoNombre: {
+    flex: 1,
+    borderRadius: forma.suave(8),
+    minHeight: 48,
+    marginVertical: 8,
+    marginLeft: 10,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: colores.cian,
+    backgroundColor: colores.fondo,
+    color: colores.tinta,
+    fontFamily: fuentes.condensadaNegra,
+    fontSize: 20,
+    textTransform: fuentes.mayusculas,
+  },
   borrar: { width: 52, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
 });

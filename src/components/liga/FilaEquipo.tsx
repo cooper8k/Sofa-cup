@@ -8,7 +8,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { dg } from '@/torneo/tabla';
 import type { Campo, Equipo } from '@/torneo/tipos';
 import { formatoDG } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { ANCHOS, colorPosicion } from './columnas';
 
@@ -23,7 +23,9 @@ type Props = {
 };
 
 export function FilaEquipo({ equipo: e, posicion, total, par }: Props) {
-  const color = colorPosicion(posicion, total);
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
+  const color = colorPosicion(posicion, total, colores);
   const diferencia = dg(e);
 
   return (
@@ -76,16 +78,16 @@ export function FilaEquipo({ equipo: e, posicion, total, par }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 52,
     paddingVertical: 6,
     borderBottomWidth: 1,
-    borderBottomColor: '#ffffff0d',
+    borderBottomColor: alfa(colores.contraste, '0d'),
   },
-  filaPar: { backgroundColor: '#ffffff05' },
+  filaPar: { backgroundColor: alfa(colores.contraste, '05') },
   pos: {
     width: ANCHOS.pos,
     alignSelf: 'stretch',
@@ -95,7 +97,7 @@ const estilos = StyleSheet.create({
   },
   posTexto: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 22,
     color: colores.tinta,
     paddingRight: 4, // espacio para la cursiva simulada
@@ -104,7 +106,7 @@ const estilos = StyleSheet.create({
     fontFamily: fuentes.condensada,
     fontSize: 17,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   club: { fontFamily: fuentes.textoSemi, fontSize: 13, color: colores.cian },
   celda: { width: ANCHOS.num, textAlign: 'center', alignItems: 'center' },
@@ -116,16 +118,18 @@ const estilos = StyleSheet.create({
   },
   grande: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 21,
     color: colores.tinta,
     paddingRight: 4,
   },
   pts: {
     minWidth: 44,
+    borderRadius: forma.suave(6),
+    overflow: 'hidden',
     textAlign: 'center',
     paddingVertical: 4,
-    backgroundColor: '#c6ff3d1f',
+    backgroundColor: alfa(colores.lima, '1f'),
     color: colores.lima,
   },
 });

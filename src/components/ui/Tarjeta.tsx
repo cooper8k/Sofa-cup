@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props = {
   titulo?: string;
@@ -14,6 +14,7 @@ type Props = {
 };
 
 export function Tarjeta({ titulo, children, estilo }: Props) {
+  const estilos = useEstilos(crearEstilos);
   return (
     <View style={[estilos.tarjeta, estilo]}>
       {titulo ? <TituloSeccion texto={titulo} /> : null}
@@ -24,6 +25,7 @@ export function Tarjeta({ titulo, children, estilo }: Props) {
 
 /** Título grande en cursiva con la barra lima inclinada. */
 export function TituloSeccion({ texto }: { texto: string }) {
+  const estilos = useEstilos(crearEstilos);
   return (
     <View style={estilos.filaTitulo}>
       <View style={estilos.barra} />
@@ -36,17 +38,17 @@ export function TituloSeccion({ texto }: { texto: string }) {
 
 /** Subtítulo pequeño en mayúsculas (p. ej. "Partidos anotados a mano"). */
 export function Subtitulo({ texto }: { texto: string }) {
+  const estilos = useEstilos(crearEstilos);
   return <Text style={estilos.subtitulo}>{texto}</Text>;
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   tarjeta: {
     backgroundColor: colores.panel2,
     borderWidth: 1,
     borderColor: colores.linea,
     padding: 16,
-    borderTopLeftRadius: 16,
-    borderBottomRightRadius: 16,
+    ...forma.esquinas(16),
   },
   filaTitulo: { flexDirection: 'row', alignItems: 'center', marginBottom: 12 },
   barra: {
@@ -54,15 +56,16 @@ const estilos = StyleSheet.create({
     height: 24,
     backgroundColor: colores.lima,
     marginRight: 10,
-    transform: [{ skewX: '-14deg' }],
+    borderRadius: forma.suave(3),
+    transform: [{ skewX: fuentes.inclinado ? '-14deg' : '0deg' }],
   },
   titulo: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 28,
     lineHeight: 32,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     flexShrink: 1,
   },
   subtitulo: {
@@ -72,6 +75,6 @@ const estilos = StyleSheet.create({
     fontSize: 15,
     letterSpacing: 1,
     color: colores.apagado,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
 });

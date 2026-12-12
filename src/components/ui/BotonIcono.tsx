@@ -7,7 +7,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
-import { colores } from '@/theme/tema';
+import { useColores } from '@/theme/tema';
 
 /** Nombres válidos de Ionicons (ver https://icons.expo.fyi). */
 export type NombreIcono = ComponentProps<typeof Ionicons>['name'];
@@ -21,6 +21,7 @@ type Props = {
 };
 
 export function BotonIcono({ icono, etiqueta, onPress, colorPresionado, tamano = 18 }: Props) {
+  const colores = useColores();
   return (
     <Pressable
       onPress={onPress}
@@ -34,6 +35,7 @@ export function BotonIcono({ icono, etiqueta, onPress, colorPresionado, tamano =
   );
 }
 
+// Sin colores: igual en todos los temas
 const estilos = StyleSheet.create({
   caja: { width: 40, height: 36, alignItems: 'center', justifyContent: 'center' },
 });

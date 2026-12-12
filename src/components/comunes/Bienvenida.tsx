@@ -31,7 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Boton } from '@/components/ui/Boton';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_TITULO } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { FondoBalones } from './FondoBalones';
 
@@ -43,6 +43,8 @@ type Props = {
 const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
 
 export function Bienvenida({ enfocar }: Props) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { torneos, primeraVez, empezar, continuar } = useTorneo();
   const [nombre, setNombre] = useState('');
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
@@ -122,7 +124,7 @@ export function Bienvenida({ enfocar }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   fondo: { backgroundColor: colores.fondo, zIndex: 900 },
   centro: { flexGrow: 1, justifyContent: 'center', padding: 20 },
   hoja: { width: '100%', maxWidth: 520, alignSelf: 'center', gap: 12 },
@@ -131,19 +133,20 @@ const estilos = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 4,
     color: colores.lima,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   titulo: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 34,
     lineHeight: 38,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   nota: { fontFamily: fuentes.texto, fontSize: 14, color: colores.apagado },
   campo: {
     height: 52,
+    borderRadius: forma.suave(10),
     borderWidth: 1,
     borderColor: colores.linea,
     paddingHorizontal: 14,
@@ -155,6 +158,6 @@ const estilos = StyleSheet.create({
   },
   separador: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 8 },
   raya: { flex: 1, height: 1, backgroundColor: colores.linea },
-  o: { fontFamily: fuentes.condensada, fontSize: 16, color: colores.apagado, textTransform: 'uppercase' },
+  o: { fontFamily: fuentes.condensada, fontSize: 16, color: colores.apagado, textTransform: fuentes.mayusculas },
   detalle: { fontFamily: fuentes.texto, fontSize: 14, color: colores.apagado, textAlign: 'center' },
 });

@@ -13,9 +13,10 @@ import { partidoActual } from '@/torneo/fixture';
 import { buscarEquipo, nombreDe } from '@/torneo/tabla';
 import type { PartidoFixture } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 export function ListaJornadas() {
+  const estilos = useEstilos(crearEstilos);
   const { torneo, elegido } = useTorneo();
   const { width } = useWindowDimensions();
   const F = torneo.fixture;
@@ -61,6 +62,8 @@ export function ListaJornadas() {
 }
 
 function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActual: boolean }) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { torneo, elegirPartido, deshacerResultadoFixture } = useTorneo();
   const resultado = m.pid ? torneo.partidos.find((x) => x.id === m.pid) : undefined;
   const ganaLocal = !!resultado && resultado.gl > resultado.gv;
@@ -108,15 +111,21 @@ function FilaFixture({ partido: m, esActual }: { partido: PartidoFixture; esActu
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 8 },
-  jornada: { backgroundColor: colores.panel1, borderWidth: 1, borderColor: colores.linea, padding: 12 },
+  jornada: {
+    backgroundColor: colores.panel1,
+    borderWidth: 1,
+    borderColor: colores.linea,
+    padding: 12,
+    borderRadius: forma.suave(12),
+  },
   tituloJornada: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 19,
     color: colores.cian,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     marginBottom: 6,
   },
   fila: {
@@ -125,26 +134,28 @@ const estilos = StyleSheet.create({
     gap: 8,
     paddingVertical: 6,
     borderTopWidth: 1,
-    borderTopColor: '#ffffff0f',
+    borderTopColor: alfa(colores.contraste, '0f'),
   },
-  filaActual: { backgroundColor: '#c6ff3d12' },
+  filaActual: { backgroundColor: alfa(colores.lima, '12'), borderRadius: forma.suave(6) },
   nombre: {
     flex: 1,
     fontFamily: fuentes.condensadaSemi,
     fontSize: 15,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
   },
   derecha: { textAlign: 'right' },
   gano: { color: colores.lima },
   resultado: {
     minWidth: 58,
+    borderRadius: forma.suave(8),
+    overflow: 'hidden',
     textAlign: 'center',
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 18,
     color: colores.tinta,
-    backgroundColor: colores.textoSobreAcento,
+    backgroundColor: forma.redondeada ? colores.fondo : colores.textoSobreAcento,
     borderWidth: 1,
     borderColor: colores.linea,
     paddingHorizontal: 8,
@@ -156,6 +167,6 @@ const estilos = StyleSheet.create({
     fontSize: 14,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#ffffff0f',
+    borderTopColor: alfa(colores.contraste, '0f'),
   },
 });

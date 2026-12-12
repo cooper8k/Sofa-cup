@@ -19,6 +19,7 @@ import { createContext, use, useCallback, useMemo, useRef, useState, type ReactN
 import { cargarBiblioteca, guardarBiblioteca } from './almacenamiento';
 import { crearLlave, propagar } from './eliminatoria';
 import { roundRobin } from './fixture';
+import { avanzarRey, colaActual, crearRey, FX_REY, ganaLocal, retrocederRey } from './rey';
 import { leerRespaldo, torneoVacio } from './limpiar';
 import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
 import type { Biblioteca, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
@@ -105,6 +106,22 @@ function useAcciones() {
     if (b.activo === id || !b.torneos.some((g) => g.id === id)) return;
     publicar({ ...b, activo: id });
     setElegido(null);
+  };
+
+  /**
+   * Cambia el nombre de cualquier torneo guardado (abierto o no).
+   * Devuelve false si el nombre queda vacío. No cambia el orden de la lista.
+   */
+  const renombrarTorneo = (id: string, nombre: string): boolean => {
+    const titulo = nombre.trim().slice(0, MAX_TITULO);
+    if (!titulo) return avisar('Escribe un nombre para el torneo.'), false;
+    const b = biblio.current;
+    publicar({
+      ...b,
+      torneos: b.torneos.map((g) => (g.id === id ? { ...g, torneo: { ...g.torneo, titulo } } : g)),
+    });
+    avisar('Nombre actualizado ✓');
+    return true;
   };
 
   /** Borra un torneo. Si era el último, queda uno vacío en su lugar. */
@@ -261,6 +278,7 @@ function useAcciones() {
         t.partidos.forEach((m) => (m.fx = ''));
       }
       t.fixture = { vuelta, jornadas: roundRobin(ids, vuelta) };
+      t.rey = null;
     });
     setElegido(null);
     avisar('Fixture listo ✓');
@@ -303,6 +321,79 @@ function useAcciones() {
       else f.pid = '';
     });
     avisar('Resultado deshecho ✓');
+  };
+
+  // ---------- El que gana sigue ----------
+  /**
+   * Empieza el modo "el que gana sigue" con los jugadores en orden aleatorio.
+   * Reemplaza al fixture (son formatos distintos de la misma pestaña).
+   * @param desdeCero si es true, la tabla vuelve a 0 y se borran los partidos
+   */
+  const iniciarRey = (desdeCero: boolean) => {
+    mutar((t) => {
+      if (desdeCero) {
+        t.partidos = [];
+        t.equipos.forEach((e) => CAMPOS.forEach((c) => (e[c] = 0)));
+      } else {
+        // Los partidos ya jugados quedan, pero sueltos
+        t.partidos.forEach((m) => (m.fx = ''));
+      }
+      t.fixture = null;
+      t.rey = crearRey(mezclar(t.equipos).map((e) => e.id));
+    });
+    setElegido(null);
+    avisar('¡A jugar! El que gana sigue ✓');
+  };
+
+  /**
+   * Anota el partido en cancha (el que está vs el que entra) y avanza la cola.
+   * Si empatan, `penL` / `penV` (penales) definen quién se queda.
+   */
+  const guardarResultadoRey = (gl: number, gv: number, penL?: number, penV?: number): boolean => {
+    if (Number.isNaN(gl) || Number.isNaN(gv)) return avisar('Revisa el marcador.'), false;
+    const empate = gl === gv;
+    if (empate) {
+      if (penL == null || penV == null || Number.isNaN(penL) || Number.isNaN(penV)) {
+        return avisar('Empataron: anota el resultado de los penales.'), false;
+      }
+      if (penL === penV) return avisar('Los penales no pueden quedar empatados.'), false;
+    }
+    const t0 = actual.current;
+    const [enCancha, retador] = colaActual(t0);
+    if (!t0.rey || !enCancha || !retador) return false;
+
+    const m: Partido = {
+      id: nuevoId(),
+      local: enCancha,
+      visita: retador,
+      gl,
+      gv,
+      nl: nombreDe(t0, enCancha),
+      nv: nombreDe(t0, retador),
+      fx: FX_REY,
+      ...(empate ? { penL, penV } : null),
+    };
+    mutar((t) => {
+      aplicarPartido(t, m, 1);
+      t.partidos.push(m);
+      avanzarRey(t, m);
+    });
+    const sigue = ganaLocal(m) ? m.nl : m.nv;
+    const penales = empate ? ` (${penL}-${penV} pen.)` : '';
+    avisar(`${m.nl} ${gl} - ${gv} ${m.nv}${penales} · sigue ${sigue} ✓`);
+    return true;
+  };
+
+  /** Deshace el último partido de "el que gana sigue" (tabla y cola). */
+  const deshacerUltimoRey = () => {
+    const pid = actual.current.rey?.pasos.at(-1)?.pid;
+    if (!pid) return;
+    mutar((t) => {
+      const m = t.partidos.find((x) => x.id === pid);
+      if (m) deshacerPartido(t, m);
+      retrocederRey(t, pid);
+    });
+    avisar('Último partido deshecho ✓');
   };
 
   // ---------- Eliminatoria ----------
@@ -403,6 +494,7 @@ function useAcciones() {
     continuar,
     crearTorneo,
     abrirTorneo,
+    renombrarTorneo,
     eliminarTorneo,
     aviso,
     avisar,
@@ -418,6 +510,9 @@ function useAcciones() {
     generarFixture,
     guardarResultadoFixture,
     deshacerResultadoFixture,
+    iniciarRey,
+    guardarResultadoRey,
+    deshacerUltimoRey,
     generarLlave,
     editarCruce,
     exportarJSON,

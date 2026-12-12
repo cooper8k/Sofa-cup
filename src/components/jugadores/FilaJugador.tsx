@@ -15,7 +15,7 @@ import { CampoTexto } from '@/components/ui/CampoTexto';
 import type { Equipo } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_CLUB, MAX_NOMBRE } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props = {
   equipo: Equipo;
@@ -25,6 +25,8 @@ type Props = {
 };
 
 export function FilaJugador({ equipo: e, posicion, alPedirBorrado }: Props) {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { editarEquipo } = useTorneo();
   const inicial = e.nombre.trim().charAt(0).toUpperCase() || '?';
 
@@ -75,7 +77,7 @@ export function FilaJugador({ equipo: e, posicion, alPedirBorrado }: Props) {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   tarjeta: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -85,8 +87,7 @@ const estilos = StyleSheet.create({
     backgroundColor: colores.panel1,
     borderWidth: 1,
     borderColor: colores.linea,
-    borderTopLeftRadius: 12,
-    borderBottomRightRadius: 12,
+    ...forma.esquinas(12),
   },
   avatar: {
     width: 44,
@@ -94,9 +95,9 @@ const estilos = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#c6ff3d1f',
+    backgroundColor: alfa(colores.lima, '1f'),
     borderWidth: 1,
-    borderColor: '#c6ff3d55',
+    borderColor: alfa(colores.lima, '55'),
   },
   avatarTexto: {
     fontFamily: fuentes.condensadaNegra,
@@ -110,7 +111,7 @@ const estilos = StyleSheet.create({
     fontFamily: fuentes.condensada,
     fontSize: 19,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     paddingVertical: 2,
     paddingHorizontal: 0,
   },

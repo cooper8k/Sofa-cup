@@ -1,16 +1,16 @@
 /**
  * Cabecera de las pestañas. Cambia según la sección:
  *
- *  Jugadores (completa):
- *    [JUGADORES]                         [Torneos]
+ *  Jugadores (completa, pantalla propia):
+ *    [←] [JUGADORES]
  *    NOMBRE DEL TORNEO (editable)
  *    explicación + formulario "agregar jugador"
  *
- *  Liga / Fixture / Eliminatoria (compacta, deja más espacio al contenido):
- *    [NOMBRE DEL TORNEO]                 [Torneos]
- *    TABLA DE POSICIONES / FIXTURE Y FECHAS / LLAVES ELIMINATORIAS
+ *  Liga / Fixture / Eliminatoria / Estadísticas (compacta, deja más espacio al contenido):
+ *    [NOMBRE DEL TORNEO]
+ *    TABLA DE POSICIONES / FIXTURE Y FECHAS / LLAVES ELIMINATORIAS / ESTADÍSTICAS
  *
- * El botón "Torneos" abre la pantalla para cambiar, crear o borrar torneos.
+ * Mis torneos, Jugadores y Respaldo se abren desde el menú flotante (engranaje).
  */
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
@@ -21,36 +21,45 @@ import { Boton } from '@/components/ui/Boton';
 import type { Vista } from '@/torneo/tipos';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { MAX_CLUB, MAX_NOMBRE, MAX_TITULO } from '@/torneo/utilidades';
-import { colores, fuentes } from '@/theme/tema';
+import { useColores, useEstilos, useFuentes, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 /** Título grande de las secciones compactas. */
 const TITULOS: Record<Exclude<Vista, 'jug'>, string> = {
   liga: 'Tabla de posiciones',
   fix: 'Fixture y fechas',
   copa: 'Llaves eliminatorias',
+  stats: 'Estadísticas',
 };
 
 export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
-  const { torneo, torneos, cambiarTitulo } = useTorneo();
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
+  const fuentes = useFuentes();
+  const { torneo, cambiarTitulo } = useTorneo();
   const completa = seccion === 'jug';
+  // Mayúsculas en el texto mismo (no con textTransform: en Android mide mal)
+  const textoTag = completa ? 'Jugadores' : torneo.titulo;
+  const enMayusculas = fuentes.mayusculas === 'uppercase';
 
   return (
     <View style={[estilos.cabecera, !completa && estilos.cabeceraCompacta]}>
-      {/* Fila superior: etiqueta inclinada + botón Torneos */}
+      {/* Fila superior: [volver] + etiqueta inclinada */}
       <View style={estilos.filaSuperior}>
+        {completa && (
+          <Pressable
+            onPress={() => router.canGoBack() ? router.back() : router.replace('/')}
+            accessibilityRole="button"
+            accessibilityLabel="Volver"
+            hitSlop={8}
+            style={({ pressed }) => [estilos.volver, pressed && { borderColor: colores.cian }]}>
+            <Ionicons name="chevron-back" size={20} color={colores.tinta} />
+          </Pressable>
+        )}
         <View style={estilos.tag}>
           <Text style={estilos.tagTexto} numberOfLines={1}>
-            {completa ? 'JUGADORES' : torneo.titulo.toUpperCase()}
+            {enMayusculas ? textoTag.toUpperCase() : textoTag}
           </Text>
         </View>
-        <Pressable
-          onPress={() => router.push('/torneos')}
-          accessibilityRole="button"
-          accessibilityLabel={`Mis torneos (${torneos.length})`}
-          style={({ pressed }) => [estilos.botonTorneos, pressed && { borderColor: colores.cian }]}>
-          <Ionicons name="albums-outline" size={16} color={colores.cian} />
-          <Text style={estilos.botonTorneosTexto}>Torneos · {torneos.length}</Text>
-        </Pressable>
       </View>
 
       {completa ? (
@@ -84,6 +93,8 @@ export function CabeceraTorneo({ seccion }: { seccion: Vista }) {
 
 /** Formulario "Jugador o equipo" + "Club" + botón Agregar (solo en Jugadores). */
 function FormularioJugador() {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { agregarEquipo } = useTorneo();
   const [nombre, setNombre] = useState('');
   const [club, setClub] = useState('');
@@ -126,51 +137,47 @@ function FormularioJugador() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   cabecera: { paddingTop: 12, paddingBottom: 18, gap: 6 },
   cabeceraCompacta: { paddingBottom: 14, gap: 2 },
   filaSuperior: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     gap: 12,
+    minHeight: 36,
+  },
+  volver: {
+    width: 36,
+    height: 36,
+    borderRadius: forma.suave(8),
+    borderWidth: 1,
+    borderColor: colores.linea,
+    backgroundColor: colores.panel1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tag: {
     flexShrink: 1,
     backgroundColor: colores.lima,
     paddingHorizontal: 12,
     paddingVertical: 2,
-    transform: [{ skewX: '-12deg' }],
+    transform: [{ skewX: fuentes.inclinado ? '-12deg' : '0deg' }],
+    borderRadius: forma.suave(8),
   },
   tagTexto: {
     fontFamily: fuentes.condensada,
     fontSize: 13,
-    letterSpacing: 1,
+    // Solo en Clásico: con Inter en Android el espaciado se mide mal y corta el texto
+    letterSpacing: fuentes.inclinado ? 1 : 0,
     color: colores.textoSobreAcento,
-  },
-  botonTorneos: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 36,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: colores.linea,
-    backgroundColor: colores.panel1,
-  },
-  botonTorneosTexto: {
-    fontFamily: fuentes.condensada,
-    fontSize: 14,
-    letterSpacing: 0.5,
-    color: colores.cian,
-    textTransform: 'uppercase',
   },
   titulo: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 38,
     color: colores.tinta,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     paddingVertical: 2,
     paddingRight: 8, // espacio para la cursiva simulada
   },
@@ -188,7 +195,7 @@ const estilos = StyleSheet.create({
     fontFamily: fuentes.texto,
     backgroundColor: colores.panel1,
     color: colores.tinta,
-    borderTopLeftRadius: 10,
+    ...(forma.redondeada ? { borderRadius: 10 } : { borderTopLeftRadius: 10 }),
   },
   botonAgregar: { height: 48, flexGrow: 1 },
   linea: { flexDirection: 'row', height: 2, marginTop: 10 },

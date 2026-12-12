@@ -6,12 +6,14 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-n
 
 import { campeon, nombreRonda } from '@/torneo/eliminatoria';
 import { useTorneo } from '@/torneo/TorneoContext';
-import { colores, fuentes } from '@/theme/tema';
+import { useColores, useEstilos, type Colores, type Fuentes } from '@/theme/tema';
 
 import { TarjetaCampeon } from './TarjetaCampeon';
 import { TarjetaCruce } from './TarjetaCruce';
 
 export function LlaveEliminatoria() {
+  const colores = useColores();
+  const estilos = useEstilos(crearEstilos);
   const { torneo } = useTorneo();
   const { width } = useWindowDimensions();
   const L = torneo.llave;
@@ -57,7 +59,7 @@ export function LlaveEliminatoria() {
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes) => StyleSheet.create({
   vacio: {
     padding: 40,
     textAlign: 'center',
@@ -68,10 +70,10 @@ const estilos = StyleSheet.create({
   ronda: { flexDirection: 'column' },
   tituloRonda: {
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 22,
     color: colores.cian,
-    textTransform: 'uppercase',
+    textTransform: fuentes.mayusculas,
     marginBottom: 10,
   },
   cruces: { flex: 1, justifyContent: 'space-around', gap: 14 },

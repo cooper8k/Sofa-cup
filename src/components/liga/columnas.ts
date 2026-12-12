@@ -2,7 +2,7 @@
  * Medidas y colores compartidos entre la cabecera y las filas de la tabla,
  * para que las columnas queden alineadas.
  */
-import { colores } from '@/theme/tema';
+import type { Colores } from '@/theme/tema';
 
 export const ANCHOS = {
   pos: 52,
@@ -16,7 +16,7 @@ export const ANCHOS = {
  * Color de la "zona" según la posición:
  *  1° = oro (líder), 2° a 4° = cian, último (si hay más de 4) = magenta.
  */
-export function colorPosicion(posicion: number, total: number): string | undefined {
+export function colorPosicion(posicion: number, total: number, colores: Colores): string | undefined {
   if (posicion === 1) return colores.oro;
   if (posicion <= 4) return colores.cian;
   if (posicion === total) return colores.magenta;

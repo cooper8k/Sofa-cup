@@ -29,8 +29,14 @@ export type Partido = {
   /** Nombres al momento de jugarse (por si después se elimina el equipo). */
   nl: string;
   nv: string;
-  /** id del partido del fixture al que corresponde ('' si se anotó a mano). */
+  /** id del partido del fixture al que corresponde ('' si se anotó a mano, 'rey' si es de "el que gana sigue"). */
   fx: string;
+  /**
+   * Penales de local y visita, solo si empataron y se definió así
+   * ("el que gana sigue"). En la tabla sigue contando como empate.
+   */
+  penL?: number;
+  penV?: number;
 };
 
 /** Un partido programado en el fixture (todavía jugado o no). */
@@ -68,8 +74,25 @@ export type Llave = {
   rounds: Cruce[][];
 };
 
-/** Pestaña abierta: liga, fixture, eliminatoria (copa) o jugadores. */
-export type Vista = 'liga' | 'fix' | 'copa' | 'jug';
+/**
+ * Modo "el que gana sigue": una cola de jugadores. El primero está en
+ * cancha defendiendo, el segundo entra a desafiarlo y el resto espera.
+ * El que gana se queda; el que pierde va al final de la cola. Si empatan,
+ * se definen por penales en el mismo partido.
+ */
+export type ReyDeCancha = {
+  /** Orden actual: [0] en cancha, [1] el que entra, el resto en espera. */
+  cola: string[];
+  /** Victorias seguidas del que está en cancha. */
+  racha: number;
+  /** Mejor racha del modo (quién y cuántas victorias seguidas). */
+  record: { id: string; nombre: string; n: number } | null;
+  /** Estado ANTES de cada partido jugado, para poder deshacer el último. */
+  pasos: { pid: string; cola: string[]; racha: number; record: ReyDeCancha['record'] }[];
+};
+
+/** Pestaña abierta: liga, fixture, eliminatoria (copa), estadísticas o jugadores. */
+export type Vista = 'liga' | 'fix' | 'copa' | 'stats' | 'jug';
 
 /** Estado completo de UN torneo (también es el formato de los respaldos). */
 export type Torneo = {
@@ -78,6 +101,8 @@ export type Torneo = {
   partidos: Partido[];
   llave: Llave | null;
   fixture: Fixture | null;
+  /** Modo "el que gana sigue" (null si no se está jugando). */
+  rey: ReyDeCancha | null;
   vista: Vista;
 };
 

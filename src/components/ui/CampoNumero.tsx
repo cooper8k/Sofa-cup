@@ -8,7 +8,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, type StyleProp, type TextStyle } from 'react-native';
 
-import { colores, fuentes } from '@/theme/tema';
+import { alfa, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 type Props = {
   /** Valor guardado. '' = vacío (sin resultado). */
@@ -20,6 +20,7 @@ type Props = {
 };
 
 export function CampoNumero({ valor, alConfirmar, etiqueta, deshabilitado, estilo }: Props) {
+  const estilos = useEstilos(crearEstilos);
   const externo = String(valor);
   const [texto, setTexto] = useState(externo);
   const [editando, setEditando] = useState(false);
@@ -71,6 +72,7 @@ export function CampoGol({
   /** Versión más baja para pantallas angostas. */
   compacto?: boolean;
 }) {
+  const estilos = useEstilos(crearEstilos);
   return (
     <TextInput
       value={valor}
@@ -85,35 +87,35 @@ export function CampoGol({
   );
 }
 
-const estilos = StyleSheet.create({
+const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
   campo: {
     width: 52,
     height: 40,
     borderWidth: 1,
     borderColor: 'transparent',
-    backgroundColor: '#ffffff0a',
+    backgroundColor: alfa(colores.contraste, '0a'),
     color: colores.tinta,
     textAlign: 'center',
     fontFamily: fuentes.texto,
     fontSize: 16,
     padding: 0,
-    borderTopLeftRadius: 6,
-    borderBottomRightRadius: 6,
+    ...forma.esquinas(6),
   },
   deshabilitado: { opacity: 0.35 },
   gol: {
     width: 68,
     height: 60,
-    backgroundColor: colores.blanco,
-    color: colores.textoSobreAcento,
+    // En Día/Noche la casilla blanca lleva borde (en el claro se perdería contra el panel)
+    ...(forma.redondeada ? { borderWidth: 1, borderColor: colores.linea } : null),
+    backgroundColor: colores.golFondo,
+    color: colores.golTexto,
     textAlign: 'center',
     fontFamily: fuentes.condensadaNegra,
-    fontStyle: 'italic',
+    fontStyle: fuentes.cursiva,
     fontSize: 34,
     lineHeight: 40,
     padding: 0,
-    borderTopLeftRadius: 10,
-    borderBottomRightRadius: 10,
+    ...forma.esquinas(10),
   },
   golCompacto: { width: 58, height: 48, fontSize: 28, lineHeight: 34 },
 });

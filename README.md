@@ -6,7 +6,7 @@
 
 <p align="center">
   Organiza torneos de fútbol entre amigos —en el sillón, con el videojuego o en la cancha—:
-  tabla de posiciones, fixture todos contra todos y eliminatoria, sin internet y sin cuentas.
+  tabla de posiciones, fixture, "el que gana sigue", eliminatoria y estadísticas, sin internet y sin cuentas.
 </p>
 
 <p align="center">
@@ -45,8 +45,13 @@ tabla, arma el calendario y lleva las llaves de la eliminatoria hasta el campeó
 Todo se guarda **en el propio dispositivo**: no necesita internet, no hay registro y no se
 envía ningún dato a ningún servidor.
 
-El diseño está inspirado en los menús de los videojuegos de fútbol: fondo azul noche, acentos
-lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
+Tiene **tres estilos visuales**, que se cambian desde el menú del engranaje:
+
+| Estilo      | Cómo se ve |
+|-------------|------------|
+| **Clásico** | Menú de videojuego de fútbol: azul noche, lima eléctrico, cian y magenta, **Saira Condensed** en cursiva y esquinas "cortadas". |
+| **Noche**   | Letrero de neón: casi negro violáceo, rosado fluorescente y aqua, tipografía **Outfit** y esquinas redondeadas. |
+| **Día**     | El mismo neón en claro: fondo lila suave con colores más profundos para leer bien. |
 
 ## Funciones
 
@@ -59,7 +64,7 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 - Historial de partidos anotados a mano, con opción de **deshacer** cualquiera (se resta de la tabla).
 
 ### 👥 Jugadores
-- Pestaña para **agregar** jugadores o equipos, con su club opcional.
+- Pantalla (se abre desde el menú del engranaje) para **agregar** jugadores o equipos, con su club opcional.
 - Es el **único lugar** donde se cambian sus datos: toca el nombre o el club para editarlo.
 - Cada tarjeta muestra el puesto, puntos y récord (G/E/P) del jugador.
 - **Eliminar** a un jugador pide confirmación; sus partidos ya jugados siguen contando para los rivales.
@@ -74,6 +79,18 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 - Puedes **adelantar** cualquier partido (▶) o **deshacer** un resultado (×).
 - Barra de progreso y, al terminar, el anuncio del **campeón de la liga**.
 
+### 👑 El que gana sigue
+- Tercer formato de la pestaña *Fixture*. Los jugadores se ordenan al azar en una **fila**.
+- Juegan los dos primeros: el **ganador se queda en cancha** y el que pierde va al **final de la fila**.
+- Si empatan, se definen por **penales en el mismo partido**: el que gana los penales se queda y
+  se lleva los **3 puntos** (los goles quedan como terminó el partido).
+- Muestra quién espera y en qué orden, cuántas victorias seguidas lleva el que está en cancha y
+  el **récord** de la partida.
+- **Deshacer último partido** devuelve la tabla y la fila a como estaban (se puede repetir).
+- No tiene final: se juega hasta que ustedes decidan parar. Los jugadores que agregues después
+  entran al final de la fila.
+- Empezar este modo reemplaza al fixture todos contra todos, y al revés (la app pide confirmación).
+
 ### 🏆 Eliminatoria (llaves)
 - Formatos: **final directa (2)**, **cuadrangular (4)**, **cuartos (8)** y **octavos (16)**.
   Solo se ofrecen los que alcanzan con los jugadores que hay.
@@ -81,6 +98,22 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 - Si un cruce termina empatado aparece la **tanda de penales**.
 - Los ganadores **avanzan solos** a la siguiente ronda hasta coronar al **campeón**.
 - Si corriges un resultado, las rondas siguientes se recalculan.
+
+### 📊 Estadísticas
+Se calculan con todos los partidos registrados (fixture, el que gana sigue, anotados a mano y
+eliminatoria). Tiene tres vistas:
+
+- **Ranking**: destacados (más goleador, mejor defensa, mejor racha, mayor invicto y más vallas
+  invictas; solo aparecen si alguien los tiene) y una tabla con PJ, G-E-P, % de victorias, goles
+  por partido, goles recibidos por partido, invicto actual, vallas invictas y últimos 5 resultados.
+- **Jugador**: la ficha de uno, con sus números, racha actual y mejor racha, **invicto** (actual
+  y mejor), mayor goleada, peor derrota, su "cliente favorito", "su papá" y su **historial de
+  partidos** (de 10 en 10, con *Ver más* para no cargar todo de una).
+- **Uno vs uno**: victorias de cada uno, empates, barra de dominio, goles, promedios, mayor
+  goleada e historial entre los dos.
+
+> **Invicto** = partidos **seguidos** sin perder (los empates cuentan); una derrota lo corta y
+> se habla de invicto desde 2 partidos al hilo. **Valla invicta** = partido sin recibir goles.
 
 ### 🚀 Pantalla de inicio
 - Aparece **cada vez que abres la app**, después del logo.
@@ -91,10 +124,12 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 
 ### 📚 Varios torneos
 - Guarda **todos los torneos que quieras** a la vez (ej. "Copa Psicola", "Liga Fin de Semana").
-- Botón **Torneos** arriba en cada pestaña: cambia de torneo, crea uno nuevo o elimina uno.
+- **Mis torneos** (en el menú del engranaje): cambia de torneo, crea uno nuevo, renómbralo o elimínalo.
 - Cada torneo tiene sus propios jugadores, tabla, fixture y llaves.
 
 ### 💾 Extras
+- **Menú del engranaje** (abajo a la derecha): estilo visual (Clásico, Día o Noche), Respaldo,
+  Mis torneos y Jugadores. El estilo elegido se recuerda.
 - **Pantalla de carga** animada con el logo S-CUP.
 - **Fondo con balones de fútbol** tenues (5 diseños distintos) en la carga y en toda la app;
   quedan fijos al hacer scroll.
@@ -108,16 +143,19 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 
 1. Al abrir la app, escribe el nombre del torneo y toca **Crear torneo** (o **Continuar torneo**
    para elegir uno guardado).
-2. En la pestaña **Jugadores**, agrega a cada jugador (nombre y club opcional) y toca **+ Agregar**.
+2. Abre el menú del **engranaje** → **Jugadores**, agrega a cada jugador (nombre y club
+   opcional) y toca **+ Agregar**.
 3. Elige cómo jugar:
    - **Partidos sueltos**: en la pestaña *Liga*, usa "Agregar partido".
-   - **Torneo completo**: en *Fixture*, elige el formato y toca **Generar fixture**. La app te
-     dice quién juega; anota el marcador y toca **Guardar resultado**.
+   - **Torneo completo**: en *Fixture*, elige *Solo ida* o *Ida y vuelta* y toca **Generar
+     fixture**. La app te dice quién juega; anota el marcador y toca **Guardar resultado**.
+   - **El que gana sigue**: en *Fixture*, elige *El que gana sigue* y toca **Empezar a jugar**.
 4. Cuando quieras una fase final, ve a *Eliminatoria*, elige el formato y toca
    **Generar llaves**. Entran los mejores de la tabla.
 5. Escribe los goles de cada cruce y la app hace avanzar a los ganadores.
+6. Mira quién manda en la pestaña *Estadísticas*.
 
-> 💡 El nombre del torneo se edita en la pestaña *Jugadores* (arriba, en grande): tócalo y escribe.
+> 💡 El nombre del torneo se edita en la pantalla *Jugadores* (arriba, en grande): tócalo y escribe.
 > Para corregir un resultado, deshaz el partido y vuelve a anotarlo: la tabla no se edita a mano.
 
 ## Reglas de la tabla
@@ -127,6 +165,9 @@ lima eléctrico, cian y magenta, y tipografía **Saira Condensed** en cursiva.
 | Victoria  | 3      |
 | Empate    | 1      |
 | Derrota   | 0      |
+| Victoria por penales (*el que gana sigue*) | 3 al ganador, 0 al perdedor |
+
+En la *Eliminatoria* los penales solo deciden quién avanza (los cruces no suman a la tabla).
 
 **Orden de la tabla** (si hay empate se pasa al siguiente criterio):
 
@@ -253,20 +294,25 @@ Sofa-cup/
 ├── src/
 │   ├── app/                         ← Pantallas (Expo Router: cada archivo es una ruta)
 │   │   ├── _layout.tsx              fuentes, splash, estado global, carga e inicio
+│   │   ├── jugadores.tsx            pantalla Jugadores (agregar y editar)
 │   │   ├── resultados.tsx           modal "Resultados" (?modo=fixture | manual)
-│   │   ├── torneos.tsx              modal "Mis torneos" (cambiar, crear, eliminar)
+│   │   ├── torneos.tsx              modal "Mis torneos" (cambiar, crear, renombrar, eliminar)
+│   │   ├── respaldo.tsx             modal "Respaldo" (exportar, importar, vaciar)
 │   │   └── (tabs)/
-│   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria · Jugadores
+│   │       ├── _layout.tsx          barra inferior: Liga · Fixture · Eliminatoria · Estadísticas
 │   │       ├── index.tsx            pestaña Liga
-│   │       ├── fixture.tsx          pestaña Fixture
+│   │       ├── fixture.tsx          pestaña Fixture (todos contra todos o el que gana sigue)
 │   │       ├── eliminatoria.tsx     pestaña Eliminatoria
-│   │       └── jugadores.tsx        pestaña Jugadores (agregar y editar)
+│   │       └── estadisticas.tsx     pestaña Estadísticas
 │   │
 │   ├── torneo/                      ← Lógica del torneo (TypeScript puro, sin interfaz)
 │   │   ├── tipos.ts                 forma de los datos (Torneo, Equipo, Partido…)
-│   │   ├── tabla.ts                 orden de la tabla, sumar y deshacer partidos
+│   │   ├── tabla.ts                 orden de la tabla, sumar y deshacer partidos, penales
 │   │   ├── fixture.ts               round robin, próximo partido
+│   │   ├── rey.ts                   "el que gana sigue": fila, racha, récord, deshacer
 │   │   ├── eliminatoria.ts          llaves, ganador, penales, siembra
+│   │   ├── estadisticas.ts          ranking, ficha del jugador, invicto, uno vs uno
+│   │   ├── __pruebas__/             pruebas automáticas (Jest) de toda la lógica
 │   │   ├── limpiar.ts               valida datos guardados e importados
 │   │   ├── almacenamiento.ts        guardar y cargar la biblioteca de torneos
 │   │   ├── activar-almacenamiento*.ts  localStorage nativo (expo-sqlite) / web
@@ -277,13 +323,16 @@ Sofa-cup/
 │   ├── components/
 │   │   ├── ui/                      piezas genéricas: Boton, Selector, CampoNumero, Tarjeta…
 │   │   ├── comunes/                 cabecera, herramientas, marcador, aviso, pantalla de carga,
-│   │   │                            Bienvenida (inicio), FondoBalones (fondo decorativo)
+│   │   │                            Bienvenida (inicio), FondoBalones (fondo decorativo),
+│   │   │                            MenuFlotante (engranaje: estilo, respaldo, torneos, jugadores)
 │   │   ├── liga/                    tabla de posiciones (solo lectura), nuevo partido, historial
 │   │   ├── jugadores/               lista y tarjeta editable de cada jugador
-│   │   ├── fixture/                 controles, próximo partido, lista de fechas
-│   │   └── eliminatoria/            controles, llave, cruce, campeón
+│   │   ├── fixture/                 controles, próximo partido, lista de fechas,
+│   │   │                            PartidaRey (el que gana sigue)
+│   │   ├── eliminatoria/            controles, llave, cruce, campeón
+│   │   └── estadisticas/            ranking, ficha del jugador, uno vs uno, historial
 │   │
-│   └── theme/tema.ts                colores, fuentes y espaciados
+│   └── theme/tema.tsx               los 3 estilos: colores, fuentes, esquinas y espaciados
 │
 ├── assets/images/                   íconos de la app (generados con el script)
 ├── public/privacidad.html           política de privacidad (en la web: /privacidad)
@@ -315,23 +364,29 @@ Sofa-cup/
 - **Guardado automático**: cada acción copia el estado, aplica el cambio, lo publica a React y
   lo guarda en el dispositivo.
 - **Lógica separada de la interfaz**: `src/torneo/` no importa nada de React Native, así que se
-  puede probar o reutilizar por separado.
+  prueba por separado (ver [`src/torneo/__pruebas__/`](src/torneo/__pruebas__/)) y se puede reutilizar.
+- **Estilos por tema**: cada componente arma sus estilos con
+  `useEstilos((colores, fuentes, forma) => StyleSheet.create(...))`. `forma.esquinas(r)` da las
+  esquinas cortadas en Clásico y redondeadas en Día/Noche.
 - **Almacenamiento multiplataforma**: en iOS y Android `localStorage` lo provee
   `expo-sqlite`; en web se usa el del navegador. Metro elige el archivo correcto
   (`activar-almacenamiento.ts` o `.web.ts`).
 
 **Tecnologías:** Expo SDK 58 · React Native 0.88 · React 19 · Expo Router (pestañas + modal) ·
-TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo-sharing · expo-document-picker · Google Fonts Saira.
+TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo-sharing · expo-document-picker ·
+Google Fonts Saira y Outfit · Jest (jest-expo) para las pruebas.
 
 ## Personalización
 
 | Quiero cambiar…              | Dónde                                                       |
 |------------------------------|-------------------------------------------------------------|
-| Colores o fuentes            | [`src/theme/tema.ts`](src/theme/tema.ts)                    |
+| Colores, fuentes o esquinas de un estilo | `TEMAS` en [`src/theme/tema.tsx`](src/theme/tema.tsx) |
+| Desde cuántos partidos hay "invicto" | `MIN_INVICTO` en [`estadisticas.ts`](src/torneo/estadisticas.ts) |
+| Partidos por página del historial | `POR_PAGINA` en [`Historial.tsx`](src/components/estadisticas/Historial.tsx) |
 | Duración de la pantalla de carga | `TIEMPOS` en [`PantallaCarga.tsx`](src/components/comunes/PantallaCarga.tsx) |
 | Balones del fondo (diseño, posición, opacidad) | `BALONES` e `INTENSIDAD_FONDO` en [`FondoBalones.tsx`](src/components/comunes/FondoBalones.tsx) |
 | Textos de la pantalla de inicio | [`Bienvenida.tsx`](src/components/comunes/Bienvenida.tsx) |
-| Puntos por victoria/empate   | `aplicarPartido` en [`tabla.ts`](src/torneo/tabla.ts)       |
+| Puntos por victoria/empate/penales | `aplicarPartido` y `resultadoLocal` en [`tabla.ts`](src/torneo/tabla.ts) |
 | Criterios de desempate       | `ordenados` en [`tabla.ts`](src/torneo/tabla.ts)            |
 | Formatos de eliminatoria     | `FORMATOS` en [`eliminatoria.ts`](src/torneo/eliminatoria.ts) |
 | Ícono de la app              | edita `logo()` / `fondo()` en [`generar-iconos.mjs`](scripts/generar-iconos.mjs) y ejecuta `npm run iconos` |
@@ -367,6 +422,8 @@ TypeScript estricto · React Compiler · expo-sqlite · expo-file-system · expo
 | `npx expo start`        | Inicia el servidor de desarrollo               |
 | `npx expo lint`         | Revisa el código con ESLint                    |
 | `npx tsc --noEmit`      | Revisa los tipos de TypeScript                 |
+| `npm test`              | Corre las pruebas automáticas de la lógica     |
+| `npm run test:watch`    | Las vuelve a correr cada vez que guardas       |
 | `npx expo-doctor`       | Diagnostica problemas de configuración         |
 | `npx expo install --fix`| Corrige versiones incompatibles de librerías   |
 | `npm run iconos`        | Regenera los íconos de la app                  |

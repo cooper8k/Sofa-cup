@@ -250,7 +250,7 @@ export const es = {
       ['GOLES/P', 'Goles por partido'],
       ['RECIBE/P', 'Goles recibidos por partido'],
       ['INVICTO', 'Invicto actual: partidos seguidos sin perder'],
-      ['VALLA INV.', 'Vallas invictas: partidos sin recibir goles'],
+      ['VALLA INV.', 'Valla invicta actual: partidos seguidos sin recibir goles'],
       ['ÚLTIMOS 5', 'Últimos cinco resultados'],
     ] as [string, string][],
     goleador: 'Más goleador',
@@ -261,8 +261,8 @@ export const es = {
     victoriasSeguidas: (k: number) => n(k, 'victoria seguida', 'victorias seguidas'),
     mayorInvicto: 'Mayor invicto',
     seguidosSinPerder: (k: number) => n(k, 'partido seguido sin perder', 'partidos seguidos sin perder'),
-    masVallas: 'Más vallas invictas',
-    sinRecibir: (k: number) => n(k, 'partido sin recibir goles', 'partidos sin recibir goles'),
+    masVallas: 'Mejor valla invicta',
+    sinRecibir: (k: number) => n(k, 'partido seguido sin recibir goles', 'partidos seguidos sin recibir goles'),
 
     // Ficha del jugador
     eligeJugador: 'Elige un jugador',
@@ -279,8 +279,8 @@ export const es = {
     invicto: 'Invicto (partidos seguidos sin perder)',
     sinInvicto: 'sin invicto',
     actualMejor: (a: string, b: string) => `Actual: ${a}\nMejor: ${b}`,
-    vallas: 'Vallas invictas',
-    vallasDetalle: (k: number) => `${n(k, 'partido', 'partidos')} sin recibir goles`,
+    vallas: 'Valla invicta (partidos seguidos sin recibir goles)',
+    sinValla: 'ninguna',
     rachaActual: 'Racha actual',
     racha: (r: Resultado, k: number) => {
       const nombre = { G: 'victoria', E: 'empate', P: 'derrota' }[r] + (k > 1 ? 's' : '');

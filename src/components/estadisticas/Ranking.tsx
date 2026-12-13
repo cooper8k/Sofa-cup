@@ -33,7 +33,7 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
   const conAlgo = (f: Fila | undefined, valor: (s: StatsJugador) => number) => (f && valor(f.s) > 0 ? f : undefined);
   const racha = conAlgo(mejor((s) => s.mejorRacha), (s) => s.mejorRacha);
   const invicta = conAlgo(mejor((s) => s.mejorInvicta), (s) => s.mejorInvicta);
-  const valla = conAlgo(mejor((s) => s.cs), (s) => s.cs);
+  const valla = conAlgo(mejor((s) => s.mejorValla), (s) => s.mejorValla);
 
   return (
     <View>
@@ -62,7 +62,7 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
           <Kpi
             rotulo={tx.stats.masVallas}
             nombre={valla.e.nombre}
-            detalle={tx.stats.sinRecibir(valla.s.cs)}
+            detalle={tx.stats.sinRecibir(valla.s.mejorValla)}
           />
         )}
       </View>
@@ -102,7 +102,7 @@ export function Ranking({ equipos, partidos }: { equipos: Equipo[]; partidos: Pa
                 <Text style={[estilos.numero, { width: ANCHOS[4] }]}>{decimal(s.gfp)}</Text>
                 <Text style={[estilos.numero, { width: ANCHOS[5] }]}>{decimal(s.gcp)}</Text>
                 <Text style={[estilos.numero, { width: ANCHOS[6] }]}>{s.rachaInvicta || '—'}</Text>
-                <Text style={[estilos.numero, { width: ANCHOS[7] }]}>{s.cs}</Text>
+                <Text style={[estilos.numero, { width: ANCHOS[7] }]}>{s.vallaActual || '—'}</Text>
                 <View style={[estilos.celda, { width: ANCHOS[8] }]}>
                   <UltimosResultados res={s.res} />
                 </View>

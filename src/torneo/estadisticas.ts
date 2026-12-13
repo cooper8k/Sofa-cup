@@ -44,8 +44,13 @@ export type StatsJugador = {
   p: number;
   gf: number;
   gc: number;
-  /** Vallas invictas: partidos sin recibir goles. */
-  cs: number;
+  /**
+   * Valla invicta actual: partidos SEGUIDOS sin recibir goles que llega
+   * hasta el último partido (0 si en el último recibió goles).
+   */
+  vallaActual: number;
+  /** Mejor valla invicta: la racha más larga de partidos seguidos sin recibir goles. */
+  mejorValla: number;
   /**
    * Invicto actual: partidos seguidos sin perder (empates incluidos) que
    * llega hasta el último partido. 0 si no hay invicto (menos de 2 al hilo).
@@ -106,7 +111,7 @@ export function lado(m: PartidoStats, id: string): Lado {
 
 export function statsDe(id: string, ms: PartidoStats[]): StatsJugador {
   const s: StatsJugador = {
-    pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, cs: 0, rachaInvicta: 0, mejorInvicta: 0, res: [],
+    pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, vallaActual: 0, mejorValla: 0, rachaInvicta: 0, mejorInvicta: 0, res: [],
     pv: 0, gfp: 0, gcp: 0, mejor: null, peor: null, racha: null, mejorRacha: 0,
     favorito: null, papa: null,
   };
@@ -121,7 +126,9 @@ export function statsDe(id: string, ms: PartidoStats[]): StatsJugador {
     else s.p++;
     s.gf += yo;
     s.gc += el;
-    if (el === 0) s.cs++;
+    // Valla invicta: un gol recibido corta la racha
+    s.vallaActual = el === 0 ? s.vallaActual + 1 : 0;
+    s.mejorValla = Math.max(s.mejorValla, s.vallaActual);
     s.res.push(r);
 
     const d = yo - el;

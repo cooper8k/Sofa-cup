@@ -89,7 +89,14 @@ export function FichaJugador({ equipos, partidos }: { equipos: Equipo[]; partido
                   s.mejorInvicta ? tx.comun.partidos(s.mejorInvicta) : tx.stats.sinInvicto,
                 ),
               ],
-              [tx.stats.vallas, tx.stats.vallasDetalle(s.cs)],
+              // Valla invicta = partidos seguidos sin recibir goles
+              [
+                tx.stats.vallas,
+                tx.stats.actualMejor(
+                  s.vallaActual ? tx.comun.partidos(s.vallaActual) : tx.stats.sinValla,
+                  s.mejorValla ? tx.comun.partidos(s.mejorValla) : tx.stats.sinValla,
+                ),
+              ],
               [tx.stats.rachaActual, textoRacha(s, tx)],
               [
                 tx.stats.mejorRacha,

@@ -239,7 +239,7 @@ export const en: Textos = {
       ['GOALS/G', 'Goals per game'],
       ['CONC./G', 'Goals conceded per game'],
       ['UNBEATEN', 'Current unbeaten run: matches in a row without losing'],
-      ['CLEAN SH.', 'Clean sheets: matches without conceding'],
+      ['CLEAN SH.', 'Current clean-sheet run: matches in a row without conceding'],
       ['LAST 5', 'Last five results'],
     ],
     goleador: 'Top scorer',
@@ -250,8 +250,8 @@ export const en: Textos = {
     victoriasSeguidas: (k) => n(k, 'win in a row', 'wins in a row'),
     mayorInvicto: 'Longest unbeaten run',
     seguidosSinPerder: (k) => n(k, 'match in a row without losing', 'matches in a row without losing'),
-    masVallas: 'Most clean sheets',
-    sinRecibir: (k) => n(k, 'match without conceding', 'matches without conceding'),
+    masVallas: 'Longest clean-sheet run',
+    sinRecibir: (k) => n(k, 'match in a row without conceding', 'matches in a row without conceding'),
 
     eligeJugador: 'Pick a player',
     sinJugar: (nombre) => `${nombre} has not played any matches yet.`,
@@ -267,8 +267,8 @@ export const en: Textos = {
     invicto: 'Unbeaten (matches in a row without losing)',
     sinInvicto: 'none',
     actualMejor: (a, b) => `Current: ${a}\nBest: ${b}`,
-    vallas: 'Clean sheets',
-    vallasDetalle: (k) => `${n(k, 'match', 'matches')} without conceding`,
+    vallas: 'Clean sheets (matches in a row without conceding)',
+    sinValla: 'none',
     rachaActual: 'Current streak',
     racha: (r, k) => {
       const nombre = { G: n(k, 'win', 'wins'), E: n(k, 'draw', 'draws'), P: n(k, 'loss', 'losses') }[r];

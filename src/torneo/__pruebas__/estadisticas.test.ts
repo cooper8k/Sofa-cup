@@ -29,13 +29,13 @@ function secuencia(...res: Resultado[]): PartidoStats[] {
 }
 
 describe('statsDe: totales y promedios', () => {
-  test('cuenta partidos, goles, vallas invictas y promedios', () => {
+  test('cuenta partidos, goles, valla invicta y promedios', () => {
     const t = torneoCon('Ana', 'Beto', 'Carla');
     jugar(t, 'ana', 'beto', 3, 0); // G, valla invicta
     jugar(t, 'carla', 'ana', 2, 2); // E
     jugar(t, 'ana', 'carla', 0, 1); // P
     const s = statsDe('ana', partidosStats(t));
-    expect(s).toMatchObject({ pj: 3, g: 1, e: 1, p: 1, gf: 5, gc: 3, cs: 1 });
+    expect(s).toMatchObject({ pj: 3, g: 1, e: 1, p: 1, gf: 5, gc: 3, vallaActual: 0, mejorValla: 1 });
     expect(decimal(s.gfp)).toBe('1,67');
     expect(decimal(s.gcp)).toBe('1');
     expect(porcentaje(s.pv)).toBe('33%');
@@ -73,6 +73,21 @@ describe('rachas', () => {
     const s = statsDe('yo', secuencia('G', 'G', 'G', 'P', 'G', 'G'));
     expect(s.racha).toEqual({ r: 'G', n: 2 });
     expect(s.mejorRacha).toBe(3);
+  });
+});
+
+describe('valla invicta: partidos SEGUIDOS sin recibir goles', () => {
+  test.each<[[number, number][], number, number]>([
+    [[[1, 0], [2, 0], [0, 1]], 0, 2], // dos seguidas y luego recibió: se corta
+    [[[0, 1], [3, 0], [0, 0]], 2, 2], // el 0-0 también cuenta
+    [[[1, 0], [1, 1], [2, 0], [1, 0], [4, 0]], 3, 3], // NO suma las separadas
+    [[[2, 1], [3, 2]], 0, 0],
+  ])('%j → actual %i, mejor %i', (marcadores, actual, mejor) => {
+    const t = torneoCon('Ana', 'Beto');
+    for (const [a, b] of marcadores) jugar(t, 'ana', 'beto', a, b);
+    const s = statsDe('ana', partidosStats(t));
+    expect(s.vallaActual).toBe(actual);
+    expect(s.mejorValla).toBe(mejor);
   });
 });
 

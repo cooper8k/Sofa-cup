@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Sofa Cup",
-    "slug": "Sofa-Cup",
+    "slug": "sofa-cup",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -72,7 +72,7 @@
         }
       },
       "eas": {
-        "projectId": "68f480e0-be12-4c55-941e-016f58b9b1e2"
+        "projectId": "71082e9d-7cab-4776-a485-5fe615b6ac14"
       }
     },
     "owner": "angel88k"

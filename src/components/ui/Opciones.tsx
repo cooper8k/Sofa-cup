@@ -52,7 +52,7 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
     borderColor: colores.linea,
     backgroundColor: colores.fondo,
   },
-  // Día/Noche: la opción elegida va en el acento principal, como las pestañas del diseño neón
+  // Claro/Oscuro: la opción elegida va en el acento principal, como las pestañas del diseño neón
   activa: forma.redondeada
     ? { backgroundColor: colores.lima, borderColor: colores.lima, ...forma.brillo(colores.lima) }
     : { backgroundColor: colores.cian, borderColor: colores.cian },

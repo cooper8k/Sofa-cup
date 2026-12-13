@@ -164,7 +164,7 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
   tagTexto: {
     fontFamily: fuentes.condensada,
     fontSize: 13,
-    // Solo en Clásico: con Inter en Android el espaciado se mide mal y corta el texto
+    // Solo en Estadio: con Inter en Android el espaciado se mide mal y corta el texto
     letterSpacing: fuentes.inclinado ? 1 : 0,
     color: colores.textoSobreAcento,
   },

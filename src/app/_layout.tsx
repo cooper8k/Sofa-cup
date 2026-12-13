@@ -3,9 +3,9 @@
  *
  *  1. Activa `localStorage` en iOS/Android (expo-sqlite) para guardar el torneo
  *     (en web no hace falta: ver `src/torneo/activar-almacenamiento.*`).
- *  2. Carga las fuentes (Saira para Clásico, Outfit para Día y Noche) y mantiene el splash nativo hasta que estén
+ *  2. Carga las fuentes (Saira para Estadio, Outfit para Claro y Oscuro) y mantiene el splash nativo hasta que estén
  *     listas; luego muestra la pantalla de carga animada (logo S-CUP).
- *  3. Envuelve todo en <IdiomaProvider> (español / inglés), <TemaProvider> (estilo Clásico / Día / Noche) y
+ *  3. Envuelve todo en <IdiomaProvider> (español / inglés), <TemaProvider> (estilo Estadio / Claro / Oscuro) y
  *     <TorneoProvider> (estado compartido).
  *  4. Define la navegación: las pestañas `(tabs)`, la pantalla `jugadores`
  *     y las pantallas modales `resultados`, `torneos` y `respaldo`.

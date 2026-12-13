@@ -1,14 +1,14 @@
 /**
  * Tema visual de Sofa Cup: tres estilos que se eligen en el menú flotante.
  *
- *  - Clásico: "menú de videojuego de fútbol". Azul noche con acentos lima
+ *  - Estadio: "menú de videojuego de fútbol". Azul noche con acentos lima
  *    eléctrico, cian y magenta; Saira Condensed en cursiva y mayúsculas.
  *    Esquinas "cortadas" (solo arriba-izquierda y abajo-derecha).
- *  - Noche: "letrero de neón" (de tabla-posiciones3.html). Casi negro
- *    violáceo, rosado fluorescente que manda y aqua de contraste; Outfit.
- *  - Día: el mismo neón en claro: fondo lila muy suave y colores más
+ *  - Oscuro: casi negro violáceo con acentos azul (el que manda) y verde;
+ *    Outfit.
+ *  - Claro: estilo neón en claro: fondo lila muy suave y colores más
  *    profundos para leer bien.
- *  Día y Noche redondean las cuatro esquinas de todo (paneles 12, botones 10,
+ *  Claro y Oscuro redondean las cuatro esquinas de todo (paneles 12, botones 10,
  *  piezas chicas 8) y ponen un brillo de color bajo el botón principal.
  *
  * Uso en componentes:
@@ -16,7 +16,7 @@
  *   const estilos = useEstilos(crearEstilos);   // StyleSheet según el tema
  *   const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => StyleSheet.create({
  *     panel: { ...forma.esquinas(16) },        // panel o botón
- *     chip: { borderRadius: forma.suave(8) },  // recto en Clásico, redondeado en Día/Noche
+ *     chip: { borderRadius: forma.suave(8) },  // recto en Estadio, redondeado en Claro/Oscuro
  *   });
  *
  * El estilo elegido se guarda en el dispositivo (`localStorage`).
@@ -57,9 +57,9 @@ export type Fuentes = {
   condensadaSemi: string; // títulos y números
   condensada: string;
   condensadaNegra: string;
-  cursiva: 'italic' | 'normal'; // títulos inclinados (solo Clásico)
-  mayusculas: 'uppercase' | 'none'; // títulos en mayúsculas (solo Clásico)
-  inclinado: boolean; // etiquetas y barras inclinadas (solo Clásico)
+  cursiva: 'italic' | 'normal'; // títulos inclinados (solo Estadio)
+  mayusculas: 'uppercase' | 'none'; // títulos en mayúsculas (solo Estadio)
+  inclinado: boolean; // etiquetas y barras inclinadas (solo Estadio)
 };
 
 const FUENTES_DEPORTIVAS: Fuentes = {
@@ -86,12 +86,12 @@ const FUENTES_NEON: Fuentes = {
 
 /**
  * Forma de los bordes de un tema.
- *  - `esquinas(r)`: paneles y botones. Clásico corta dos esquinas
- *    (arriba-izquierda y abajo-derecha) con radio `r`; Día/Noche redondea
+ *  - `esquinas(r)`: paneles y botones. Estadio corta dos esquinas
+ *    (arriba-izquierda y abajo-derecha) con radio `r`; Claro/Oscuro redondea
  *    las cuatro con un radio moderado según el tamaño de la pieza.
- *  - `suave(r)`: piezas que en Clásico son rectas (chips, campos, íconos,
- *    diálogos): 0 en Clásico, `r` en Día/Noche.
- *  - `brillo(color)`: sombra de color bajo el botón principal (Día/Noche).
+ *  - `suave(r)`: piezas que en Estadio son rectas (chips, campos, íconos,
+ *    diálogos): 0 en Estadio, `r` en Claro/Oscuro.
+ *  - `brillo(color)`: sombra de color bajo el botón principal (Claro/Oscuro).
  */
 export type Forma = {
   redondeada: boolean;
@@ -107,7 +107,7 @@ const FORMA_CORTADA: Forma = {
   brillo: () => ({}),
 };
 
-/** Radio de Día/Noche según el de Clásico: paneles 12, botones 10, piezas chicas 8. */
+/** Radio de Claro/Oscuro según el de Estadio: paneles 12, botones 10, piezas chicas 8. */
 const radioRedondo = (r: number) => (r >= 14 ? 12 : r >= 10 ? 10 : 8);
 
 const FORMA_REDONDA: Forma = {
@@ -129,7 +129,7 @@ export type Tema = { nombre: string; oscuro: boolean; colores: Colores; fuentes:
 
 export const TEMAS: Record<NombreTema, Tema> = {
   clasico: {
-    nombre: 'Clásico',
+    nombre: 'Estadio',
     oscuro: true,
     fuentes: FUENTES_DEPORTIVAS,
     forma: FORMA_CORTADA,
@@ -155,7 +155,7 @@ export const TEMAS: Record<NombreTema, Tema> = {
     },
   },
   dia: {
-    nombre: 'Día',
+    nombre: 'Claro',
     oscuro: false,
     fuentes: FUENTES_NEON,
     forma: FORMA_REDONDA,
@@ -181,7 +181,7 @@ export const TEMAS: Record<NombreTema, Tema> = {
     },
   },
   noche: {
-    nombre: 'Noche',
+    nombre: 'Oscuro',
     oscuro: true,
     fuentes: FUENTES_NEON,
     forma: FORMA_REDONDA,
@@ -194,8 +194,8 @@ export const TEMAS: Record<NombreTema, Tema> = {
       linea: '#2a2536',
       tinta: '#f7f3fb',
       apagado: '#9b94aa',
-      lima: '#ff2e97', // rosado neón (acento principal)
-      cian: '#2ee8d9', // aqua (acento secundario)
+      lima: '#204fb5', // azul (acento principal)
+      cian: '#3b961c', // verde (acento secundario)
       magenta: '#ff5a5a', // peligro: rojo
       oro: '#ffd23f',
       textoSobreAcento: '#ffffff',

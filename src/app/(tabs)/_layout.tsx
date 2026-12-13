@@ -79,7 +79,7 @@ export default function TabsLayout() {
       })}
       screenOptions={{
         headerShown: false,
-        // Clásico: cian; Día/Noche: el acento principal (rosado), como las pestañas del diseño neón
+        // Estadio: cian; Claro/Oscuro: el acento principal, como las pestañas del diseño neón
         tabBarActiveTintColor: forma.redondeada ? colores.lima : colores.cian,
         tabBarInactiveTintColor: colores.apagado,
         tabBarStyle: { backgroundColor: colores.panel1, borderTopColor: colores.linea },

@@ -62,11 +62,13 @@ export const es = {
     misTorneos: 'Mis torneos',
     guardados: (k: number) => n(k, 'guardado', 'guardados'),
     jugadores: 'Jugadores',
+    privacidad: 'Privacidad',
+    privacidadDetalle: 'Política de privacidad',
     cerrar: 'Cerrar menú',
     abrir: 'Abrir menú: jugadores, torneos, estilo e idioma',
   },
 
-  temas: { clasico: 'Clásico', dia: 'Día', noche: 'Noche' },
+  temas: { clasico: 'Estadio', dia: 'Claro', noche: 'Oscuro' },
 
   carga: 'Cargando Sofa Cup',
 

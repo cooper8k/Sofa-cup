@@ -51,9 +51,9 @@ Tiene **tres estilos visuales**, que se cambian desde el menú del engranaje:
 
 | Estilo      | Cómo se ve |
 |-------------|------------|
-| **Clásico** | Menú de videojuego de fútbol: azul noche, lima eléctrico, cian y magenta, **Saira Condensed** en cursiva y esquinas "cortadas". |
-| **Noche**   | Letrero de neón: casi negro violáceo, rosado fluorescente y aqua, tipografía **Outfit** y esquinas redondeadas. |
-| **Día**     | El mismo neón en claro: fondo lila suave con colores más profundos para leer bien. |
+| **Estadio** | Menú de videojuego de fútbol: azul noche, lima eléctrico, cian y magenta, **Saira Condensed** en cursiva y esquinas "cortadas". |
+| **Oscuro**  | Fondo casi negro violáceo con acentos azul y verde, tipografía **Outfit** y esquinas redondeadas. |
+| **Claro**   | Fondo lila suave con colores más profundos para leer bien, tipografía **Outfit**. |
 
 Está en **español e inglés**: por defecto usa el idioma del teléfono (o del navegador) y se
 puede cambiar a mano desde el mismo menú.
@@ -63,6 +63,10 @@ puede cambiar a mano desde el mismo menú.
 ### 🏟️ Liga (tabla de posiciones)
 - Muestra a todos los jugadores con su club (por ejemplo, "Juan — Real Madrid").
 - Tabla con **PJ, PG, PE, PP, GF, GC, DG y PTS**, ordenada automáticamente.
+- Columna **ÚLT. 5** junto a los puntos: los últimos 5 resultados de cada uno (G/E/P), del más
+  antiguo al más reciente.
+- Tabla **compacta**: cabe en el ancho de casi cualquier teléfono; la columna del equipo se
+  estira en pantallas anchas y solo en pantallas muy angostas hay que deslizar de lado.
 - Colores de zona: **oro** para el líder, **cian** para los puestos 2 a 4 y **magenta** para el último.
 - La tabla es de **solo lectura**: se llena únicamente con los partidos, así nadie puede "arreglar" los puntos a mano.
 - **Agregar partido**: eliges local y visita, escribes el marcador y se suma a la tabla.
@@ -108,17 +112,18 @@ puede cambiar a mano desde el mismo menú.
 Se calculan con todos los partidos registrados (fixture, el que gana sigue, anotados a mano y
 eliminatoria). Tiene tres vistas:
 
-- **Ranking**: destacados (más goleador, mejor defensa, mejor racha, mayor invicto y más vallas
-  invictas; solo aparecen si alguien los tiene) y una tabla con PJ, G-E-P, % de victorias, goles
-  por partido, goles recibidos por partido, invicto actual, vallas invictas y últimos 5 resultados.
-- **Jugador**: la ficha de uno, con sus números, racha actual y mejor racha, **invicto** (actual
-  y mejor), mayor goleada, peor derrota, su "cliente favorito", "su papá" y su **historial de
+- **Ranking**: destacados (más goleador, mejor defensa, mejor racha, mayor invicto y mejor valla
+  invicta; solo aparecen si alguien los tiene) y una tabla con PJ, G-E-P, % de victorias, goles
+  por partido, goles recibidos por partido, invicto actual, valla invicta actual y últimos 5 resultados.
+- **Jugador**: la ficha de uno, con sus números, racha actual y mejor racha, **invicto** y
+  **valla invicta** (actual y mejor), mayor goleada, peor derrota, su "cliente favorito", "su papá" y su **historial de
   partidos** (de 10 en 10, con *Ver más* para no cargar todo de una).
 - **Uno vs uno**: victorias de cada uno, empates, barra de dominio, goles, promedios, mayor
   goleada e historial entre los dos.
 
 > **Invicto** = partidos **seguidos** sin perder (los empates cuentan); una derrota lo corta y
-> se habla de invicto desde 2 partidos al hilo. **Valla invicta** = partido sin recibir goles.
+> se habla de invicto desde 2 partidos al hilo. **Valla invicta** = partidos **seguidos** sin
+> recibir goles (el 0-0 cuenta); un gol recibido la corta.
 
 ### 🚀 Pantalla de inicio
 - Aparece **cada vez que abres la app**, después del logo.
@@ -133,8 +138,8 @@ eliminatoria). Tiene tres vistas:
 - Cada torneo tiene sus propios jugadores, tabla, fixture y llaves.
 
 ### 💾 Extras
-- **Menú del engranaje** (abajo a la derecha): estilo visual (Clásico, Día o Noche), idioma,
-  Respaldo, Mis torneos y Jugadores. El estilo y el idioma elegidos se recuerdan.
+- **Menú del engranaje** (abajo a la derecha): estilo visual (Estadio, Claro u Oscuro), idioma,
+  Respaldo, Mis torneos, Jugadores y Privacidad (abre la política de privacidad). El estilo y el idioma elegidos se recuerdan.
 - **Dos idiomas: español e inglés.** *Auto* (por defecto) usa español si el dispositivo está en
   español y, si no, inglés; también se puede fijar *Español* o *English*. Se traduce toda la
   interfaz: textos, avisos, nombres de rondas, columnas de las tablas (PJ/PG/PE/PP → P/W/D/L)
@@ -146,6 +151,7 @@ eliminatoria). Tiene tres vistas:
 - **Exportar e importar respaldos** en JSON, con mensajes claros si un archivo no sirve.
 - Íconos vectoriales (Ionicons) en toda la interfaz.
 - La app recuerda en qué pestaña quedaste.
+- **Sin datos personales**: no hay cuentas, publicidad ni analíticas, y no se conecta a internet.
 - Pensada para el celular, pero funciona también en tablet y en el navegador.
 - Accesible: etiquetas para lectores de pantalla y respeto a la opción "Reducir movimiento".
 
@@ -262,7 +268,8 @@ npx eas-cli@latest submit --platform ios
 visible al usuario, cambia `version` en `app.json` (p. ej. `1.0.0` → `1.1.0`).
 
 Las tiendas piden una **política de privacidad** con URL pública: usa la de la versión web,
-`https://<tu-sitio>.pages.dev/privacidad` (ver abajo).
+`https://<tu-sitio>.pages.dev/privacidad` (ver abajo). Es el mismo enlace que abre la opción
+*Privacidad* del menú: está en [`src/enlaces.ts`](src/enlaces.ts), cámbialo si tu sitio tiene otro nombre.
 
 ## Publicar en la web (Cloudflare Pages)
 
@@ -293,7 +300,7 @@ Notas:
   `index.html` y Expo Router abre la pantalla correcta (`/fixture`, `/torneos`...). **No
   agregues un `404.html`** en `public/`, porque desactiva ese comportamiento.
 - Todo lo que está en [`public/`](public/) se copia tal cual al sitio. Ahí está la política de
-  privacidad: queda en `/privacidad`.
+  privacidad (español e inglés): queda en `/privacidad`.
 - En la web los torneos se guardan en el `localStorage` del navegador: son distintos de los
   del celular. Para pasarlos de uno a otro, usa *Exportar / Importar respaldo*.
 
@@ -329,6 +336,8 @@ Sofa-cup/
 │   │   ├── respaldo-archivo*.ts     exportar/importar respaldos como archivo (nativo / web)
 │   │   ├── utilidades.ts            ids, números, formatos
 │   │   └── TorneoContext.tsx        estado global + acciones (hook useTorneo)
+│   │
+│   ├── enlaces.ts                   enlaces externos (política de privacidad)
 │   │
 │   ├── idioma/                      ← Textos de la app
 │   │   ├── es.ts                    todos los textos en español (define las claves y el tipo Textos)
@@ -383,7 +392,7 @@ Sofa-cup/
   prueba por separado (ver [`src/torneo/__pruebas__/`](src/torneo/__pruebas__/)) y se puede reutilizar.
 - **Estilos por tema**: cada componente arma sus estilos con
   `useEstilos((colores, fuentes, forma) => StyleSheet.create(...))`. `forma.esquinas(r)` da las
-  esquinas cortadas en Clásico y redondeadas en Día/Noche.
+  esquinas cortadas en Estadio y redondeadas en Claro/Oscuro.
 - **Almacenamiento multiplataforma**: en iOS y Android `localStorage` lo provee
   `expo-sqlite`; en web se usa el del navegador. Metro elige el archivo correcto
   (`activar-almacenamiento.ts` o `.web.ts`).

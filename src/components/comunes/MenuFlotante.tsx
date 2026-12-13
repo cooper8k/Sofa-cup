@@ -2,23 +2,26 @@
  * Menú flotante (abajo a la derecha, encima de la barra de pestañas).
  *
  * Un botón con engranaje; al tocarlo gira y despliega hacia arriba:
- *  - Estilo: Clásico · Día · Noche (cambia al instante; el menú sigue abierto),
+ *  - Estilo: Estadio · Claro · Oscuro (cambia al instante; el menú sigue abierto),
  *  - Idioma: Auto (el del teléfono) · Español · English,
- *  - las opciones "Respaldo", "Mis torneos" y "Jugadores".
+ *  - las opciones "Respaldo", "Mis torneos", "Jugadores" y "Privacidad"
+ *    (esta última abre la política en el navegador).
  * Tocar fuera (el fondo oscurecido) o una opción lo cierra.
  */
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { URL_PRIVACIDAD } from '@/enlaces';
 import { useTorneo } from '@/torneo/TorneoContext';
 import { ORDEN_TEMAS, TEMAS, useEstilos, useTema, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 import { NOMBRE_IDIOMA, ORDEN_IDIOMAS, useIdioma } from '@/idioma/idioma';
 
 type NombreIcono = ComponentProps<typeof Ionicons>['name'];
 
-type Opcion = { icono: NombreIcono; titulo: string; detalle: string; ruta: Href; color: string };
+type Opcion = { icono: NombreIcono; titulo: string; detalle: string; accion: () => void; color: string };
 
 export function MenuFlotante() {
   const { colores, tema, cambiarTema } = useTema();
@@ -44,28 +47,36 @@ export function MenuFlotante() {
       icono: 'cloud-upload',
       titulo: tx.menu.respaldo,
       detalle: tx.menu.respaldoDetalle,
-      ruta: '/respaldo',
+      accion: () => router.push('/respaldo'),
       color: colores.oro,
     },
     {
       icono: 'albums',
       titulo: tx.menu.misTorneos,
       detalle: tx.menu.guardados(torneos.length),
-      ruta: '/torneos',
+      accion: () => router.push('/torneos'),
       color: colores.cian,
     },
     {
       icono: 'people',
       titulo: tx.menu.jugadores,
       detalle: tx.comun.jugadores(nJug),
-      ruta: '/jugadores',
+      accion: () => router.push('/jugadores'),
       color: colores.lima,
+    },
+    {
+      icono: 'shield-checkmark',
+      titulo: tx.menu.privacidad,
+      detalle: tx.menu.privacidadDetalle,
+      // Se abre en el navegador del sistema (la página está publicada aparte)
+      accion: () => void WebBrowser.openBrowserAsync(URL_PRIVACIDAD),
+      color: colores.apagado,
     },
   ];
 
-  const ir = (ruta: Href) => {
+  const elegir = (o: Opcion) => {
     setAbierto(false);
-    router.push(ruta);
+    o.accion();
   };
 
   const giro = progreso.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] });
@@ -175,7 +186,7 @@ export function MenuFlotante() {
               ],
             }}>
             <Pressable
-              onPress={() => ir(o.ruta)}
+              onPress={() => elegir(o)}
               accessibilityRole="button"
               accessibilityLabel={`${o.titulo}, ${o.detalle}`}
               accessibilityElementsHidden={!abierto}

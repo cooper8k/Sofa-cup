@@ -105,7 +105,7 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
   gol: {
     width: 68,
     height: 60,
-    // En Día/Noche la casilla blanca lleva borde (en el claro se perdería contra el panel)
+    // En Claro/Oscuro la casilla blanca lleva borde (en el claro se perdería contra el panel)
     ...(forma.redondeada ? { borderWidth: 1, borderColor: colores.linea } : null),
     backgroundColor: colores.golFondo,
     color: colores.golTexto,

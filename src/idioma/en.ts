@@ -57,11 +57,13 @@ export const en: Textos = {
     misTorneos: 'My tournaments',
     guardados: (k) => `${k} saved`,
     jugadores: 'Players',
+    privacidad: 'Privacy',
+    privacidadDetalle: 'Privacy policy',
     cerrar: 'Close menu',
     abrir: 'Open menu: players, tournaments, style and language',
   },
 
-  temas: { clasico: 'Classic', dia: 'Day', noche: 'Night' },
+  temas: { clasico: 'Stadium', dia: 'Light', noche: 'Dark' },
 
   carga: 'Loading Sofa Cup',
 

@@ -48,11 +48,18 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["es", "en"],
-            "android": ["es", "en"]
+            "ios": [
+              "es",
+              "en"
+            ],
+            "android": [
+              "es",
+              "en"
+            ]
           }
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,

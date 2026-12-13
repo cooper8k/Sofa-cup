@@ -5,11 +5,14 @@
 import type { Colores } from '@/theme/tema';
 
 export const ANCHOS = {
-  pos: 52,
-  equipo: 170,
-  num: 58,
-  dg: 58,
-  pts: 64,
+  pos: 32,
+  /** Ancho MÍNIMO: la columna del equipo se estira para llenar el espacio libre. */
+  equipo: 100,
+  num: 29,
+  dg: 36,
+  pts: 42,
+  /** Últimos 5 resultados (cuadritos G/E/P). */
+  forma: 84,
 } as const;
 
 /**

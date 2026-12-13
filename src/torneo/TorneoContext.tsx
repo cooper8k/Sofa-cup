@@ -21,7 +21,7 @@ import { crearLlave, propagar } from './eliminatoria';
 import { roundRobin } from './fixture';
 import { avanzarRey, colaActual, crearRey, FX_REY, ganaLocal, retrocederRey } from './rey';
 import { leerRespaldo, torneoVacio } from './limpiar';
-import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados } from './tabla';
+import { aplicarPartido, CAMPOS, crearEquipo, deshacerPartido, nombreDe, ordenados, ultimosResultados } from './tabla';
 import type { Biblioteca, Cruce, Llave, Partido, Torneo, Vista } from './tipos';
 import { gol, MAX_CLUB, MAX_NOMBRE, MAX_TITULO, mezclar, nuevoId } from './utilidades';
 import { textos } from '@/idioma/actual';
@@ -537,6 +537,12 @@ export function useTorneo(): ValorTorneo {
   const v = use(TorneoContext);
   if (!v) throw new Error('useTorneo debe usarse dentro de <TorneoProvider>');
   return v;
+}
+
+/** Últimos 5 resultados de cada equipo en la tabla (memorizado). */
+export function useUltimosResultados() {
+  const { torneo } = useTorneo();
+  return useMemo(() => ultimosResultados(torneo.partidos), [torneo.partidos]);
 }
 
 /** Equipos ordenados por posición (memorizado). */

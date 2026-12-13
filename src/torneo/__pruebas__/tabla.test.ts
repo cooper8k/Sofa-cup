@@ -1,5 +1,5 @@
 /** Tabla de posiciones: puntos, deshacer, penales y orden. */
-import { aplicarPartido, deshacerPartido, dg, ordenados, resultadoLocal } from '../tabla';
+import { aplicarPartido, deshacerPartido, dg, ordenados, resultadoLocal, ultimosResultados } from '../tabla';
 import { equipo, jugar, torneoCon } from './fabrica';
 
 describe('aplicarPartido', () => {
@@ -79,5 +79,25 @@ describe('ordenados', () => {
   test('empate total: por nombre', () => {
     const t = torneoCon('Zoe', 'Ana');
     expect(ordenados(t.equipos).map((e) => e.nombre)).toEqual(['Ana', 'Zoe']);
+  });
+});
+
+describe('ultimosResultados', () => {
+  test('guarda solo los últimos 5, del más antiguo al más nuevo, desde cada lado', () => {
+    const t = torneoCon('Ana', 'Beto', 'Caro');
+    jugar(t, 'ana', 'beto', 0, 1); // Ana P (este queda fuera)
+    jugar(t, 'ana', 'caro', 2, 0); // G
+    jugar(t, 'beto', 'ana', 1, 1); // E
+    jugar(t, 'caro', 'ana', 3, 0); // P
+    jugar(t, 'ana', 'beto', 1, 1, { penL: 5, penV: 4 }); // G por penales
+    jugar(t, 'beto', 'ana', 2, 0); // P
+    const forma = ultimosResultados(t.partidos);
+    expect(forma.ana).toEqual(['G', 'E', 'P', 'G', 'P']);
+    expect(forma.beto).toEqual(['G', 'E', 'P', 'G']);
+    expect(forma.caro).toEqual(['P', 'G']);
+  });
+
+  test('sin partidos no hay resultados', () => {
+    expect(ultimosResultados([])).toEqual({});
   });
 });

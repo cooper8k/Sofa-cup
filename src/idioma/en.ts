@@ -90,6 +90,7 @@ export const en: Textos = {
       gc: ['GA', 'Goals against'],
       dg: ['GD', 'Goal difference'],
       pts: ['PTS', 'Points'],
+      forma: ['LAST 5', 'Last five results'],
     },
     sinJugadores: 'No players in this tournament yet.',
     agregarJugadores: 'Add players',

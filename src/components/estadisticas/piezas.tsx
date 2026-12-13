@@ -59,17 +59,20 @@ export function Datos({ filas }: { filas: [string, string][] }) {
   );
 }
 
-export function UltimosResultados({ res }: { res: Resultado[] }) {
+/** `compacto`: cuadritos más chicos, para la tabla de posiciones. */
+export function UltimosResultados({ res, compacto = false }: { res: Resultado[]; compacto?: boolean }) {
   const estilos = useEstilos(crearEstilos);
   const tx = useTextos();
   const ultimos = res.slice(-5);
   const etiqueta = ultimos.length ? ultimos.map((r) => tx.stats.resultado[r]).join(', ') : tx.stats.ninguno;
   if (!ultimos.length) return <Text style={estilos.detalle}>—</Text>;
   return (
-    <View style={estilos.forma} accessible accessibilityLabel={tx.stats.ultimos(etiqueta)}>
+    <View style={[estilos.forma, compacto && estilos.formaCompacta]} accessible accessibilityLabel={tx.stats.ultimos(etiqueta)}>
       {ultimos.map((r, i) => (
-        <View key={i} style={[estilos.cuadro, estilos[`cuadro${r}`]]}>
-          <Text style={[estilos.cuadroTexto, estilos[`texto${r}`]]}>{tx.stats.letra[r]}</Text>
+        <View key={i} style={[estilos.cuadro, compacto && estilos.cuadroCompacto, estilos[`cuadro${r}`]]}>
+          <Text style={[estilos.cuadroTexto, compacto && estilos.cuadroTextoCompacto, estilos[`texto${r}`]]}>
+            {tx.stats.letra[r]}
+          </Text>
         </View>
       ))}
     </View>
@@ -169,6 +172,9 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
     borderRadius: forma.suave(4),
     transform: [{ skewX: fuentes.inclinado ? '-10deg' : '0deg' }],
   },
+  formaCompacta: { gap: 2 },
+  cuadroCompacto: { width: 13, height: 15 },
+  cuadroTextoCompacto: { fontSize: 9 },
   cuadroG: { backgroundColor: colores.cian },
   cuadroE: { backgroundColor: alfa(colores.contraste, '40') },
   cuadroP: { backgroundColor: colores.magenta },

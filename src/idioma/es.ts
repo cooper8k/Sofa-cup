@@ -95,6 +95,7 @@ export const es = {
       gc: ['GC', 'Goles en contra'],
       dg: ['DG', 'Diferencia de goles'],
       pts: ['PTS', 'Puntos'],
+      forma: ['ÚLT. 5', 'Últimos cinco resultados'],
     } as Record<string, [string, string]>,
     sinJugadores: 'Aún no hay jugadores en este torneo.',
     agregarJugadores: 'Agregar jugadores',

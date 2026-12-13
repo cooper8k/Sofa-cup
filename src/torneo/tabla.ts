@@ -5,6 +5,7 @@
  * directamente. El contexto (`TorneoContext`) siempre les pasa una copia,
  * así React detecta el cambio.
  */
+import type { Resultado } from './estadisticas';
 import type { Campo, Equipo, Partido, Torneo } from './tipos';
 import { textos } from '@/idioma/actual';
 
@@ -47,6 +48,24 @@ export function resultadoLocal(m: Pick<Partido, 'gl' | 'gv' | 'penL' | 'penV'>):
   if (m.gl !== m.gv) return m.gl > m.gv ? 1 : -1;
   if (m.penL != null && m.penV != null && m.penL !== m.penV) return m.penL > m.penV ? 1 : -1;
   return 0;
+}
+
+/**
+ * Últimos `n` resultados de cada equipo (del más antiguo al más nuevo),
+ * contando solo los partidos de la tabla. Igual que en los puntos, ganar
+ * por penales cuenta como victoria.
+ */
+export function ultimosResultados(partidos: Partido[], n = 5): Record<string, Resultado[]> {
+  const forma: Record<string, Resultado[]> = {};
+  const anotar = (id: string, r: 1 | 0 | -1) =>
+    (forma[id] ??= []).push(r > 0 ? 'G' : r < 0 ? 'P' : 'E');
+  for (const m of partidos) {
+    const r = resultadoLocal(m);
+    anotar(m.local, r);
+    anotar(m.visita, r === 0 ? 0 : r > 0 ? -1 : 1);
+  }
+  for (const id in forma) forma[id] = forma[id].slice(-n);
+  return forma;
 }
 
 /**

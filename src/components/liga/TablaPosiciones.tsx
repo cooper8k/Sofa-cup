@@ -1,20 +1,20 @@
 /**
  * Tabla de posiciones completa: cabecera de columnas + una fila por equipo,
  * ordenada automáticamente. Es de SOLO LECTURA: se llena con los partidos.
- * En el teléfono se desliza de lado.
+ * Compacta para caber en el ancho del teléfono; solo en pantallas muy
+ * angostas se desliza de lado.
  */
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Boton } from '@/components/ui/Boton';
-import { useTablaOrdenada } from '@/torneo/TorneoContext';
+import { useTablaOrdenada, useUltimosResultados } from '@/torneo/TorneoContext';
 import { useColores, useEstilos, type Colores, type Fuentes, type Forma } from '@/theme/tema';
 
 import { ANCHOS } from './columnas';
 import { FilaEquipo } from './FilaEquipo';
 import { useTextos } from '@/idioma/idioma';
 
-/** [texto, ancho, descripción para lectores de pantalla] */
 /** Columnas: [clave del texto, ancho]. El rótulo y su descripción vienen del idioma. */
 const COLUMNAS: [string, number][] = [
   ['pos', ANCHOS.pos],
@@ -27,24 +27,30 @@ const COLUMNAS: [string, number][] = [
   ['gc', ANCHOS.num],
   ['dg', ANCHOS.dg],
   ['pts', ANCHOS.pts],
+  ['forma', ANCHOS.forma],
 ];
 
 export function TablaPosiciones() {
   const estilos = useEstilos(crearEstilos);
   const lista = useTablaOrdenada();
+  const forma = useUltimosResultados();
   const tx = useTextos();
 
   return (
     <View style={estilos.marco}>
-      <ScrollView horizontal showsHorizontalScrollIndicator keyboardShouldPersistTaps="handled">
-        <View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={estilos.contenido}>
+        <View style={estilos.contenido}>
           {/* Cabecera de columnas */}
           <View style={estilos.cabecera}>
             {COLUMNAS.map(([clave, ancho]) => (
               <Text
                 key={clave}
                 accessibilityLabel={tx.liga.columnas[clave][1]}
-                style={[estilos.th, { width: ancho }, clave === 'equipo' && { textAlign: 'left' }]}>
+                style={[estilos.th, clave === 'equipo' ? estilos.thEquipo : { width: ancho }]}>
                 {tx.liga.columnas[clave][0]}
               </Text>
             ))}
@@ -52,7 +58,11 @@ export function TablaPosiciones() {
 
           {/* Filas */}
           {lista.map((e, i) => (
-            <FilaEquipo key={e.id} equipo={e} posicion={i + 1} total={lista.length} par={i % 2 === 1} />
+            <FilaEquipo
+              key={e.id}
+              equipo={e}
+              forma={forma[e.id] ?? []}
+              posicion={i + 1} total={lista.length} par={i % 2 === 1} />
           ))}
         </View>
       </ScrollView>
@@ -103,6 +113,7 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
     ...forma.esquinas(16),
     overflow: 'hidden',
   },
+  contenido: { flexGrow: 1 },
   cabecera: {
     flexDirection: 'row',
     backgroundColor: colores.panel1,
@@ -111,12 +122,13 @@ const crearEstilos = (colores: Colores, fuentes: Fuentes, forma: Forma) => Style
   },
   th: {
     fontFamily: fuentes.condensada,
-    fontSize: 14,
-    letterSpacing: 1,
+    fontSize: 12,
+    letterSpacing: 0.5,
     color: colores.apagado,
     textAlign: 'center',
-    paddingVertical: 14,
+    paddingVertical: 10,
   },
+  thEquipo: { flex: 1, minWidth: ANCHOS.equipo, textAlign: 'left' },
   vacioCaja: { alignItems: 'center', gap: 14, paddingVertical: 32, paddingHorizontal: 20 },
   vacio: {
     textAlign: 'center',

@@ -1,0 +1,15 @@
+# Compila la APK de Android (perfil "preview" de eas.json: instalación directa,
+# sin Play Store). Solo se ejecuta a mano: desde expo.dev → Workflows →
+# "Run workflow", o con:  npx eas-cli@latest workflow:run .eas/workflows/build-android-apk.yml
+name: APK de Android
+
+on:
+  workflow_dispatch: {}
+
+jobs:
+  apk_android:
+    name: Compilar APK
+    type: build
+    params:
+      platform: android
+      profile: preview
